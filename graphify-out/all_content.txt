@@ -1,0 +1,3112 @@
+
+--- server.js ---
+// DEX Server — Express + Socket.IO + MongoDB + Binance + Advanced Features
+// Supports: stop-limit orders, trading fees, 24h stats, leaderboard, price alerts
+
+require('dotenv').config();
+
+const express = require('express');
+const http = require('http');
+const { Server } = require('socket.io');
+const path = require('path');
+
+const { connectDB, isDBConnected } = require('./src/db/connection');
+const MatchingEngine = require('./src/engine/MatchingEngine');
+const PriceSimulator = require('./src/simulation/PriceSimulator');
+const PriceFeed = require('./src/services/PriceFeed');
+const { TRADING_PAIRS, currentPrices, ASSETS } = require('./src/data/assets');
+const userStore = require('./src/data/users');
+
+const TradeModel = require('./src/models/Trade');
+const OrderModel = require('./src/models/Order');
+const AlertModel = require('./src/models/Alert');
+
+const app = express();
+const server = http.createServer(app);
+const io = new Server(server, { cors: { origin: '*' } });
+
+app.use(express.json());
+app.use(express.static(path.join(__dirname, 'public')));
+
+// ---------- Initialize Engine ----------
+const engine = new MatchingEngine();
+const simulator = new PriceSimulator(engine, userStore);
+const priceFeed = new PriceFeed();
+const feeRates = MatchingEngine.getFeeRates();
+
+// Wire engine events to Socket.IO
+engine.on('orderbook:update', (pair, depth) => {
+  io.to(pair).emit('orderbook:update', { pair, ...depth });
+});
+
+engine.on('trade:executed', (trade) => {
+  io.to(trade.pair).emit('trade:executed', trade);
+  io.to(trade.pair).emit('price:update', {
+    pair: trade.pair,
+    price: trade.price,
+    timestamp: trade.timestamp,
+  });
+
+  // Personal confirmations
+  const buyerSockets = getUserSockets(trade.buyerId);
+  const sellerSockets = getUserSockets(trade.sellerId);
+
+  buyerSockets.forEach(s => s.emit('order:confirmation', {
+    type: 'fill', side: 'buy', pair: trade.pair,
+    price: trade.price, quantity: trade.quantity,
+    fee: trade.takerFee || 0, tradeId: trade.id, timestamp: trade.timestamp,
+  }));
+
+  sellerSockets.forEach(s => s.emit('order:confirmation', {
+    type: 'fill', side: 'sell', pair: trade.pair,
+    price: trade.price, quantity: trade.quantity,
+    fee: trade.makerFee || 0, tradeId: trade.id, timestamp: trade.timestamp,
+  }));
+
+  // Persist trade to MongoDB (skip bot-only trades)
+  if (!trade.buyerId.startsWith('BOT-') || !trade.sellerId.startsWith('BOT-')) {
+    if (isDBConnected()) {
+      TradeModel.create({
+        tradeId: trade.id, pair: trade.pair, price: trade.price,
+        quantity: trade.quantity, buyOrderId: trade.buyOrderId,
+        sellOrderId: trade.sellOrderId, buyerId: trade.buyerId,
+        sellerId: trade.sellerId, makerOrderId: trade.makerOrderId,
+        takerOrderId: trade.takerOrderId, total: trade.price * trade.quantity,
+        timestamp: new Date(trade.timestamp),
+      }).catch(() => {});
+    }
+  }
+
+  // Check price alerts
+  checkPriceAlerts(trade.pair, trade.price);
+});
+
+engine.on('order:updated', (order) => {
+  const sockets = getUserSockets(order.userId);
+  sockets.forEach(s => s.emit('order:updated', order));
+
+  if (!order.userId.startsWith('BOT-') && isDBConnected()) {
+    OrderModel.updateOne(
+      { orderId: order.id },
+      {
+        orderId: order.id, pair: order.pair, side: order.side,
+        type: order.type, price: order.price, quantity: order.quantity,
+        filledQty: order.filledQty, remainingQty: order.remainingQty,
+        status: order.status, userId: order.userId,
+        fills: order.fills.map(f => ({
+          tradeId: f.tradeId, price: f.price, quantity: f.quantity,
+          timestamp: new Date(f.timestamp),
+        })),
+        timestamp: new Date(order.timestamp),
+      },
+      { upsert: true }
+    ).catch(() => {});
+  }
+});
+
+engine.on('order:triggered', (order) => {
+  const sockets = getUserSockets(order.userId);
+  sockets.forEach(s => s.emit('order:triggered', {
+    orderId: order.id, pair: order.pair, side: order.side,
+    price: order.price, stopPrice: order.stopPrice,
+  }));
+});
+
+// ---------- Socket tracking ----------
+const connectedUsers = {};
+
+function getUserSockets(userId) {
+  return connectedUsers[userId] ? Array.from(connectedUsers[userId]) : [];
+}
+
+io.on('connection', (socket) => {
+  let userId = null;
+
+  socket.on('auth', (id) => {
+    userId = id;
+    if (!connectedUsers[userId]) connectedUsers[userId] = new Set();
+    connectedUsers[userId].add(socket);
+    socket.emit('auth:success', { userId: id });
+  });
+
+  socket.on('subscribe', (pair) => {
+    socket.join(pair);
+    const depth = engine.getOrderBook(pair);
+    socket.emit('orderbook:update', { pair, ...depth });
+    const trades = engine.tradeHistory.getRecentTrades(pair, 50);
+    socket.emit('trades:history', { pair, trades });
+    const candles = engine.tradeHistory.getCandles(pair);
+    socket.emit('candles:history', { pair, candles });
+    const stats = engine.tradeHistory.getStats24h(pair);
+    socket.emit('stats:update', stats);
+  });
+
+  socket.on('unsubscribe', (pair) => { socket.leave(pair); });
+
+  socket.on('disconnect', () => {
+    if (userId && connectedUsers[userId]) {
+      connectedUsers[userId].delete(socket);
+      if (connectedUsers[userId].size === 0) delete connectedUsers[userId];
+    }
+  });
+});
+
+// ---------- REST API ----------
+
+app.post('/api/login', async (req, res) => {
+  const { userId } = req.body;
+  if (!userId || typeof userId !== 'string' || userId.trim().length === 0) {
+    return res.status(400).json({ error: 'Valid user ID required' });
+  }
+  try {
+    const user = await userStore.loginUser(userId.trim());
+    res.json({
+      success: true,
+      user: { id: user.id, balances: user.balances, createdAt: user.createdAt },
+      feeRates,
+    });
+  } catch (err) {
+    res.status(500).json({ error: 'Login failed' });
+  }
+});
+
+app.get('/api/pairs', (req, res) => {
+  const pairs = TRADING_PAIRS.map(p => {
+    const stats = engine.tradeHistory.getStats24h(p.symbol);
+    return {
+      symbol: p.symbol, base: p.base, quote: p.quote,
+      baseName: p.baseName, baseIcon: p.baseIcon,
+      price: currentPrices[p.symbol], tickSize: p.tickSize, minQty: p.minQty,
+      stats24h: stats,
+    };
+  });
+  res.json({ pairs, feeRates });
+});
+
+// Place order (limit, market, stop-limit)
+app.post('/api/order', (req, res) => {
+  const { pair, side, type, price, stopPrice, quantity, userId } = req.body;
+
+  if (!pair || !side || !type || !quantity || !userId) {
+    return res.status(400).json({ error: 'Missing required fields' });
+  }
+  if (!['buy', 'sell'].includes(side)) {
+    return res.status(400).json({ error: 'Side must be buy or sell' });
+  }
+  if (!['limit', 'market', 'stop-limit'].includes(type)) {
+    return res.status(400).json({ error: 'Type must be limit, market, or stop-limit' });
+  }
+  if (type === 'limit' && (!price || price <= 0)) {
+    return res.status(400).json({ error: 'Limit orders require a positive price' });
+  }
+  if (type === 'stop-limit' && (!stopPrice || stopPrice <= 0 || !price || price <= 0)) {
+    return res.status(400).json({ error: 'Stop-limit orders require stop price and limit price' });
+  }
+  if (quantity <= 0) {
+    return res.status(400).json({ error: 'Quantity must be positive' });
+  }
+
+  const user = userStore.getUser(userId);
+  if (!user) return res.status(404).json({ error: 'User not found' });
+
+  const pairInfo = TRADING_PAIRS.find(p => p.symbol === pair);
+  if (!pairInfo) return res.status(400).json({ error: 'Invalid trading pair' });
+
+  // Check balance
+  if (side === 'buy') {
+    const orderPrice = type === 'market' ? currentPrices[pair] * 1.01 : price;
+    const cost = orderPrice * quantity;
+    if (user.balances.USDT < cost) {
+      return res.status(400).json({ error: 'Insufficient USDT balance' });
+    }
+    userStore.lockFunds(userId, 'USDT', cost);
+  } else {
+    if (user.balances[pairInfo.base] < quantity) {
+      return res.status(400).json({ error: `Insufficient ${pairInfo.base} balance` });
+    }
+    userStore.lockFunds(userId, pairInfo.base, quantity);
+  }
+
+  const result = engine.placeOrder({ pair, side, type, price, stopPrice, quantity, userId });
+
+  // Process fills
+  result.trades.forEach(trade => {
+    const buyerCost = trade.price * trade.quantity;
+    const buyerFee = trade.buyerId === userId ? (trade.takerFee || 0) : (trade.makerFee || 0);
+    const sellerFee = trade.sellerId === userId ? (trade.takerFee || 0) : (trade.makerFee || 0);
+
+    userStore.creditFunds(trade.buyerId, pairInfo.base, trade.quantity);
+    userStore.creditFunds(trade.sellerId, 'USDT', buyerCost - sellerFee);
+
+    const buyerUser = userStore.getUser(trade.buyerId);
+    const sellerUser = userStore.getUser(trade.sellerId);
+    if (buyerUser) buyerUser.tradeHistory.push(trade);
+    if (sellerUser) sellerUser.tradeHistory.push(trade);
+
+    if (!trade.buyerId.startsWith('BOT-')) userStore.persistUserBalances(trade.buyerId);
+    if (!trade.sellerId.startsWith('BOT-')) userStore.persistUserBalances(trade.sellerId);
+  });
+
+  if (side === 'buy' && result.order.status === 'cancelled') {
+    const refund = (type === 'limit' ? price : currentPrices[pair] * 1.01) * result.order.remainingQty;
+    userStore.unlockFunds(userId, 'USDT', refund);
+  }
+  if (side === 'sell' && result.order.status === 'cancelled') {
+    userStore.unlockFunds(userId, pairInfo.base, result.order.remainingQty);
+  }
+
+  if (result.trades.length > 0) {
+    currentPrices[pair] = result.trades[result.trades.length - 1].price;
+  }
+
+  if (!userId.startsWith('BOT-')) userStore.persistUserBalances(userId);
+
+  res.json({
+    success: true, order: result.order, trades: result.trades,
+    balances: user.balances, feeRates,
+  });
+});
+
+app.delete('/api/order/:id', (req, res) => {
+  const { userId } = req.query;
+  const order = engine.getOrder(req.params.id);
+  if (!order) return res.status(404).json({ error: 'Order not found' });
+  if (order.userId !== userId) return res.status(403).json({ error: 'Not your order' });
+
+  const pairInfo = TRADING_PAIRS.find(p => p.symbol === order.pair);
+  const cancelled = engine.cancelOrder(req.params.id);
+  if (!cancelled) return res.status(400).json({ error: 'Cannot cancel this order' });
+
+  if (order.side === 'buy' && order.price) {
+    userStore.unlockFunds(userId, 'USDT', order.price * order.remainingQty);
+  } else if (order.side === 'sell') {
+    userStore.unlockFunds(userId, pairInfo.base, order.remainingQty);
+  }
+
+  if (!userId.startsWith('BOT-')) userStore.persistUserBalances(userId);
+  const user = userStore.getUser(userId);
+  res.json({ success: true, order: cancelled, balances: user.balances });
+});
+
+app.get('/api/orderbook/:pair', (req, res) => {
+  const depth = engine.getOrderBook(req.params.pair);
+  res.json({ pair: req.params.pair, ...depth });
+});
+
+app.get('/api/trades/:pair', (req, res) => {
+  const trades = engine.tradeHistory.getRecentTrades(req.params.pair, 50);
+  res.json({ pair: req.params.pair, trades });
+});
+
+app.get('/api/candles/:pair', (req, res) => {
+  const candles = engine.tradeHistory.getCandles(req.params.pair);
+  res.json({ pair: req.params.pair, candles });
+});
+
+// 24h Stats
+app.get('/api/stats/:pair', (req, res) => {
+  const stats = engine.tradeHistory.getStats24h(req.params.pair);
+  res.json(stats);
+});
+
+app.get('/api/stats', (req, res) => {
+  const allStats = {};
+  TRADING_PAIRS.forEach(p => {
+    allStats[p.symbol] = engine.tradeHistory.getStats24h(p.symbol);
+  });
+  res.json({ stats: allStats, prices: currentPrices });
+});
+
+// Leaderboard
+app.get('/api/leaderboard', (req, res) => {
+  const leaderboard = engine.tradeHistory.getLeaderboard(20);
+  res.json({ leaderboard });
+});
+
+// Portfolio
+app.get('/api/portfolio/:userId', async (req, res) => {
+  const user = userStore.getUser(req.params.userId);
+  if (!user) return res.status(404).json({ error: 'User not found' });
+
+  const openOrders = engine.getUserOpenOrders(req.params.userId);
+
+  let recentTrades = [];
+  try {
+    if (isDBConnected()) {
+      const dbTrades = await TradeModel.find({
+        $or: [{ buyerId: req.params.userId }, { sellerId: req.params.userId }],
+      }).sort({ timestamp: -1 }).limit(50).lean();
+
+      if (dbTrades.length > 0) {
+        recentTrades = dbTrades.map(t => ({
+          id: t.tradeId, pair: t.pair, price: t.price,
+          quantity: t.quantity, buyerId: t.buyerId, sellerId: t.sellerId,
+          total: t.total, timestamp: t.timestamp?.getTime() || Date.now(),
+        }));
+      }
+    }
+    if (recentTrades.length === 0) {
+      recentTrades = (user.tradeHistory || []).slice(-50).reverse();
+    }
+  } catch {
+    recentTrades = (user.tradeHistory || []).slice(-50).reverse();
+  }
+
+  // Calculate P&L
+  let totalValue = user.balances.USDT || 0;
+  const holdings = [];
+  TRADING_PAIRS.forEach(p => {
+    const amt = user.balances[p.base] || 0;
+    if (amt > 0.0001) {
+      const value = amt * (currentPrices[p.symbol] || 0);
+      totalValue += value;
+      holdings.push({ symbol: p.base, amount: amt, value, price: currentPrices[p.symbol] });
+    }
+  });
+
+  res.json({
+    balances: user.balances, openOrders, recentTrades,
+    prices: currentPrices, totalValue, holdings, feeRates,
+  });
+});
+
+// Order History (all orders, with optional filters)
+app.get('/api/orders/:userId', async (req, res) => {
+  const { status, pair } = req.query;
+  let orders = engine.getUserOrders(req.params.userId);
+
+  if (status) orders = orders.filter(o => o.status === status);
+  if (pair) orders = orders.filter(o => o.pair === pair);
+
+  orders.sort((a, b) => b.timestamp - a.timestamp);
+  res.json({ orders: orders.slice(0, 100) });
+});
+
+// Price Alerts
+app.post('/api/alerts', async (req, res) => {
+  const { userId, pair, targetPrice, direction } = req.body;
+  if (!userId || !pair || !targetPrice || !direction) {
+    return res.status(400).json({ error: 'Missing fields' });
+  }
+
+  if (isDBConnected()) {
+    try {
+      const alert = await AlertModel.create({ userId, pair, targetPrice, direction });
+      res.json({ success: true, alert });
+    } catch (err) {
+      res.status(500).json({ error: 'Failed to create alert' });
+    }
+  } else {
+    // In-memory fallback
+    const alert = { id: Date.now().toString(), userId, pair, targetPrice, direction, triggered: false, createdAt: new Date() };
+    if (!global._alerts) global._alerts = [];
+    global._alerts.push(alert);
+    res.json({ success: true, alert });
+  }
+});
+
+app.get('/api/alerts/:userId', async (req, res) => {
+  if (isDBConnected()) {
+    try {
+      const alerts = await AlertModel.find({ userId: req.params.userId, triggered: false }).lean();
+      res.json({ alerts });
+    } catch {
+      res.json({ alerts: [] });
+    }
+  } else {
+    const alerts = (global._alerts || []).filter(a => a.userId === req.params.userId && !a.triggered);
+    res.json({ alerts });
+  }
+});
+
+app.delete('/api/alerts/:id', async (req, res) => {
+  if (isDBConnected()) {
+    await AlertModel.deleteOne({ _id: req.params.id }).catch(() => {});
+  } else {
+    global._alerts = (global._alerts || []).filter(a => a.id !== req.params.id);
+  }
+  res.json({ success: true });
+});
+
+// Check price alerts
+async function checkPriceAlerts(pair, price) {
+  try {
+    if (isDBConnected()) {
+      const triggered = await AlertModel.find({
+        pair, triggered: false,
+        $or: [
+          { direction: 'above', targetPrice: { $lte: price } },
+          { direction: 'below', targetPrice: { $gte: price } },
+        ],
+      });
+
+      for (const alert of triggered) {
+        alert.triggered = true;
+        alert.triggeredAt = new Date();
+        await alert.save();
+
+        const sockets = getUserSockets(alert.userId);
+        sockets.forEach(s => s.emit('alert:triggered', {
+          pair: alert.pair, targetPrice: alert.targetPrice,
+          currentPrice: price, direction: alert.direction,
+        }));
+      }
+    } else {
+      // In-memory alerts
+      (global._alerts || []).forEach(alert => {
+        if (alert.pair !== pair || alert.triggered) return;
+        const hit = alert.direction === 'above' ? price >= alert.targetPrice : price <= alert.targetPrice;
+        if (hit) {
+          alert.triggered = true;
+          const sockets = getUserSockets(alert.userId);
+          sockets.forEach(s => s.emit('alert:triggered', {
+            pair: alert.pair, targetPrice: alert.targetPrice,
+            currentPrice: price, direction: alert.direction,
+          }));
+        }
+      });
+    }
+  } catch {}
+}
+
+app.get('/api/prices', (req, res) => {
+  res.json({ prices: currentPrices });
+});
+
+app.get('/api/fees', (req, res) => {
+  res.json({ feeRates });
+});
+
+// ---------- Start ----------
+const PORT = process.env.PORT || 3000;
+
+async function startServer() {
+  const dbConnected = await connectDB();
+
+  server.listen(PORT, () => {
+    console.log(`\n🏦 DEX Exchange running on http://localhost:${PORT}`);
+    console.log(`📦 Database: ${dbConnected ? 'MongoDB Atlas ✅' : 'In-memory only ⚠️'}`);
+    console.log(`💰 Fees: Maker ${feeRates.maker * 100}% | Taker ${feeRates.taker * 100}%\n`);
+
+    priceFeed.start();
+    simulator.start();
+    console.log('🤖 Price simulator started — generating market activity...\n');
+
+    setInterval(() => {
+      io.emit('prices:update', currentPrices);
+      // Broadcast stats periodically
+      const allStats = {};
+      TRADING_PAIRS.forEach(p => {
+        allStats[p.symbol] = engine.tradeHistory.getStats24h(p.symbol);
+      });
+      io.emit('stats:all', allStats);
+    }, 1000);
+
+    if (dbConnected) {
+      setInterval(() => {
+        if (isDBConnected()) userStore.persistAllDirtyUsers();
+      }, 10000);
+    }
+  });
+}
+
+startServer().catch(err => {
+  console.error('❌ Failed to start server:', err);
+  process.exit(1);
+});
+
+
+--- public/js/app.js ---
+// NexTrade DEX — Advanced Frontend Client
+// Features: stop-limit, market overview, leaderboard, depth chart, trade match alerts, price alerts
+
+(function () {
+  'use strict';
+
+  // ===== State =====
+  let socket = null;
+  let userId = null;
+  let currentPair = 'BTC/USDT';
+  let pairs = [];
+  let balances = {};
+  let currentPrices = {};
+  let allStats = {};
+  let orderSide = 'buy';
+  let orderType = 'limit';
+  let chart = null;
+  let candleSeries = null;
+  let depthChart = null;
+  let depthAskSeries = null;
+  let depthBidSeries = null;
+  let showingDepth = false;
+  let feeRates = { maker: 0.001, taker: 0.0015 };
+
+  // ===== DOM Refs =====
+  const $ = (sel) => document.querySelector(sel);
+  const $$ = (sel) => document.querySelectorAll(sel);
+
+  // ===== Login =====
+  $('#login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const id = $('#user-id-input').value.trim();
+    if (!id) return;
+
+    try {
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: id }),
+      });
+      const data = await res.json();
+      if (!data.success) return alert(data.error || 'Login failed');
+
+      userId = data.user.id;
+      balances = data.user.balances;
+      if (data.feeRates) feeRates = data.feeRates;
+
+      $('#login-overlay').classList.add('hidden');
+      $('#app').classList.remove('hidden');
+      $('#user-badge').textContent = userId;
+
+      initSocket();
+      loadPairs();
+      updateBalanceDisplay();
+    } catch (err) {
+      alert('Connection error');
+    }
+  });
+
+  // ===== Socket.IO =====
+  function initSocket() {
+    socket = io();
+    socket.emit('auth', userId);
+
+    socket.on('auth:success', () => {
+      subscribeToPair(currentPair);
+    });
+
+    socket.on('orderbook:update', (data) => {
+      if (data.pair === currentPair) renderOrderBook(data);
+    });
+
+    socket.on('trade:executed', (trade) => {
+      if (trade.pair === currentPair) addTradeRow(trade);
+    });
+
+    socket.on('price:update', (data) => {
+      if (data.pair === currentPair) {
+        currentPrices[data.pair] = data.price;
+        updatePairPrice(data.price);
+        if (candleSeries) {
+          candleSeries.update({
+            time: Math.floor(data.timestamp / 1000),
+            open: data.price, high: data.price, low: data.price, close: data.price,
+          });
+        }
+      }
+    });
+
+    socket.on('prices:update', (prices) => {
+      currentPrices = prices;
+      updateTickerBar();
+      updatePairDropdownPrices();
+      if (currentPrices[currentPair]) {
+        updatePairPrice(currentPrices[currentPair]);
+      }
+    });
+
+    socket.on('trades:history', (data) => {
+      if (data.pair === currentPair) {
+        const list = $('#trades-list');
+        list.innerHTML = '';
+        data.trades.forEach(t => addTradeRow(t, false));
+      }
+    });
+
+    socket.on('candles:history', (data) => {
+      if (data.pair === currentPair && candleSeries && data.candles.length > 0) {
+        candleSeries.setData(data.candles);
+      }
+    });
+
+    socket.on('stats:update', (stats) => {
+      if (stats && stats.pair === currentPair) {
+        updateStatsBar(stats);
+      }
+    });
+
+    socket.on('stats:all', (stats) => {
+      allStats = stats;
+      if (allStats[currentPair]) updateStatsBar(allStats[currentPair]);
+      updateMarketsPage();
+    });
+
+    // ===== TRADE MATCH ALERTS =====
+    socket.on('order:confirmation', (data) => {
+      const pairBase = currentPair.split('/')[0];
+      const action = data.side === 'buy' ? 'bought' : 'sold';
+      const icon = data.side === 'buy' ? '🟢' : '🔴';
+
+      showToast({
+        type: data.side,
+        icon: icon,
+        title: `Trade Matched!`,
+        detail: `${userId} ${action} ${data.quantity.toFixed(6)} ${data.pair.split('/')[0]} @ $${formatNum(data.price)}${data.fee ? ` | Fee: $${formatNum(data.fee)}` : ''}`,
+      });
+
+      // Update balance
+      fetchPortfolio();
+    });
+
+    socket.on('order:updated', (order) => {
+      if (order.userId === userId) {
+        updateOpenOrders();
+        if (order.status === 'partially_filled' && order.fills && order.fills.length > 0) {
+          const lastFill = order.fills[order.fills.length - 1];
+          const base = order.pair.split('/')[0];
+          showToast({
+            type: 'info',
+            icon: '📊',
+            title: `Partial Fill — ${order.side.toUpperCase()} ${order.pair}`,
+            detail: `Filled ${lastFill.quantity.toFixed(6)} ${base} @ $${formatNum(lastFill.price)} | Remaining: ${order.remainingQty.toFixed(6)} ${base}`,
+          });
+        }
+      }
+    });
+
+    // ===== GLOBAL TRADE FEED (all traders) =====
+    socket.on('trade:executed', (trade) => {
+      // Show who matched with whom for all non-bot trades
+      if (!trade.buyerId.startsWith('BOT-') || !trade.sellerId.startsWith('BOT-')) {
+        const base = trade.pair.split('/')[0];
+        const isBuyerBot = trade.buyerId.startsWith('BOT-');
+        const isSellerBot = trade.sellerId.startsWith('BOT-');
+
+        if (!isBuyerBot && !isSellerBot) {
+          // Both are real traders — show the match
+          showTradeMatchBanner(trade);
+        } else if (!isBuyerBot && trade.buyerId !== userId) {
+          // Another real trader bought
+          showTradeMatchBanner(trade);
+        } else if (!isSellerBot && trade.sellerId !== userId) {
+          // Another real trader sold
+          showTradeMatchBanner(trade);
+        }
+      }
+    });
+
+    socket.on('order:triggered', (data) => {
+      showToast({
+        type: 'info', icon: '⚡',
+        title: `Stop Order Triggered!`,
+        detail: `${data.side.toUpperCase()} ${data.pair} — Stop hit at $${formatNum(data.stopPrice)}, limit order placed at $${formatNum(data.price)}`,
+      });
+    });
+
+    socket.on('alert:triggered', (data) => {
+      showToast({
+        type: 'alert', icon: '🔔',
+        title: `Price Alert!`,
+        detail: `${data.pair} ${data.direction === 'above' ? '↑ above' : '↓ below'} $${formatNum(data.targetPrice)} — now $${formatNum(data.currentPrice)}`,
+      });
+    });
+  }
+
+  // ===== Trade Match Banner =====
+  function showTradeMatchBanner(trade) {
+    const base = trade.pair.split('/')[0];
+    const buyer = trade.buyerId.startsWith('BOT-') ? 'Market Maker' : trade.buyerId;
+    const seller = trade.sellerId.startsWith('BOT-') ? 'Market Maker' : trade.sellerId;
+
+    // Only show for the current pair to avoid spam
+    if (trade.pair !== currentPair) return;
+
+    showToast({
+      type: 'info',
+      icon: '🔄',
+      title: `Order Matched on ${trade.pair}`,
+      detail: `${buyer} bought ${trade.quantity.toFixed(6)} ${base} from ${seller} @ $${formatNum(trade.price)}`,
+      duration: 4000,
+    });
+  }
+
+  function subscribeToPair(pair) {
+    if (socket) {
+      socket.emit('unsubscribe', currentPair);
+      socket.emit('subscribe', pair);
+    }
+    currentPair = pair;
+    const info = pairs.find(p => p.symbol === pair);
+    if (info) {
+      $('#current-pair-icon').textContent = info.baseIcon || '●';
+      $('#current-pair-name').textContent = pair;
+      $('#order-qty-asset').textContent = info.base;
+      document.title = `${pair} — NexTrade DEX`;
+    }
+    // Reset UI
+    $('#trades-list').innerHTML = '';
+    $('#order-price').value = '';
+    updateOrderButton();
+    updateAvailable();
+    initChart();
+  }
+
+  // ===== Load Pairs =====
+  async function loadPairs() {
+    try {
+      const res = await fetch('/api/pairs');
+      const data = await res.json();
+      pairs = data.pairs;
+      if (data.feeRates) feeRates = data.feeRates;
+      currentPrices = {};
+      pairs.forEach(p => { currentPrices[p.symbol] = p.price; });
+      buildPairDropdown();
+      updateTickerBar();
+      populateAlertPairs();
+      if (currentPrices[currentPair]) {
+        updatePairPrice(currentPrices[currentPair]);
+        $('#order-price').value = currentPrices[currentPair].toFixed(2);
+      }
+    } catch { }
+  }
+
+  function buildPairDropdown() {
+    const dd = $('#pair-dropdown');
+    dd.innerHTML = '';
+    pairs.forEach(p => {
+      const stats = p.stats24h || {};
+      const chg = stats.change || 0;
+      const el = document.createElement('div');
+      el.className = `pair-item${p.symbol === currentPair ? ' active' : ''}`;
+      el.innerHTML = `
+        <div class="pair-item-icon">${p.baseIcon || '●'}</div>
+        <div class="pair-item-info">
+          <div class="pair-item-symbol">${p.symbol}</div>
+          <div class="pair-item-name">${p.baseName || p.base}</div>
+        </div>
+        <div class="pair-item-price">$${formatNum(p.price)}</div>
+        <div class="pair-item-change ${chg >= 0 ? 'up' : 'down'}">${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%</div>
+      `;
+      el.addEventListener('click', () => {
+        dd.classList.remove('open');
+        subscribeToPair(p.symbol);
+        document.querySelectorAll('.pair-item').forEach(x => x.classList.remove('active'));
+        el.classList.add('active');
+        if (currentPrices[p.symbol]) {
+          $('#order-price').value = currentPrices[p.symbol].toFixed(2);
+        }
+      });
+      dd.appendChild(el);
+    });
+  }
+
+  function updatePairDropdownPrices() {
+    const items = $$('.pair-item');
+    items.forEach((el, i) => {
+      if (pairs[i]) {
+        const priceEl = el.querySelector('.pair-item-price');
+        if (priceEl && currentPrices[pairs[i].symbol]) {
+          priceEl.textContent = `$${formatNum(currentPrices[pairs[i].symbol])}`;
+        }
+      }
+    });
+  }
+
+  // Pair selector toggle
+  $('#pair-selector-btn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    $('#pair-dropdown').classList.toggle('open');
+  });
+  document.addEventListener('click', () => {
+    $('#pair-dropdown').classList.remove('open');
+  });
+
+  function updatePairPrice(price) {
+    $('#current-pair-price').textContent = `$${formatNum(price)}`;
+    $('#spread-price').textContent = `$${formatNum(price)}`;
+  }
+
+  // ===== Stats Bar =====
+  function updateStatsBar(stats) {
+    if (!stats) return;
+    const chg = stats.change || 0;
+    const chgEl = $('#stat-change');
+    chgEl.textContent = `${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%`;
+    chgEl.className = `stat-value ${chg >= 0 ? 'up' : 'down'}`;
+    $('#stat-high').textContent = stats.high > 0 ? `$${formatNum(stats.high)}` : '—';
+    $('#stat-low').textContent = stats.low > 0 ? `$${formatNum(stats.low)}` : '—';
+    $('#stat-volume').textContent = stats.volume > 0 ? `$${formatCompact(stats.volume)}` : '—';
+    $('#stat-trades').textContent = stats.count || '0';
+  }
+
+  // ===== Ticker Bar =====
+  function updateTickerBar() {
+    const ticker = $('#price-ticker');
+    const topPairs = ['BTC/USDT', 'ETH/USDT', 'SOL/USDT', 'ADA/USDT'];
+    ticker.innerHTML = topPairs.map(sym => {
+      const p = currentPrices[sym];
+      return p ? `<span class="ticker-item">${sym.split('/')[0]} <span class="price">$${formatNum(p)}</span></span>` : '';
+    }).join('');
+  }
+
+  // ===== Chart =====
+  function initChart() {
+    const container = $('#chart-container');
+    container.innerHTML = '';
+    chart = LightweightCharts.createChart(container, {
+      layout: { background: { color: '#111827' }, textColor: '#94a3b8' },
+      grid: { vertLines: { color: '#1e293b' }, horzLines: { color: '#1e293b' } },
+      crosshair: { mode: 0, vertLine: { color: '#475569', width: 1, style: 3 }, horzLine: { color: '#475569', width: 1, style: 3 } },
+      rightPriceScale: { borderColor: '#1e293b', scaleMargins: { top: 0.1, bottom: 0.1 } },
+      timeScale: { borderColor: '#1e293b', timeVisible: true, secondsVisible: false },
+      handleScroll: { vertTouchDrag: false },
+    });
+    candleSeries = chart.addCandlestickSeries({
+      upColor: '#22c55e', downColor: '#ef4444', borderUpColor: '#22c55e', borderDownColor: '#ef4444',
+      wickUpColor: '#22c55e', wickDownColor: '#ef4444',
+    });
+    new ResizeObserver(() => {
+      chart.applyOptions({ width: container.clientWidth, height: container.clientHeight });
+    }).observe(container);
+  }
+
+  // ===== Depth Chart =====
+  function initDepthChart() {
+    const container = $('#depth-container');
+    container.innerHTML = '';
+    depthChart = LightweightCharts.createChart(container, {
+      layout: { background: { color: '#111827' }, textColor: '#94a3b8' },
+      grid: { vertLines: { color: '#1e293b' }, horzLines: { color: '#1e293b' } },
+      rightPriceScale: { visible: false },
+      leftPriceScale: { visible: true, borderColor: '#1e293b' },
+      timeScale: { visible: false },
+      crosshair: { mode: 0 },
+    });
+    depthBidSeries = depthChart.addAreaSeries({ topColor: 'rgba(34,197,94,0.3)', bottomColor: 'rgba(34,197,94,0.02)', lineColor: '#22c55e', lineWidth: 2, priceScaleId: 'left' });
+    depthAskSeries = depthChart.addAreaSeries({ topColor: 'rgba(239,68,68,0.3)', bottomColor: 'rgba(239,68,68,0.02)', lineColor: '#ef4444', lineWidth: 2, priceScaleId: 'left' });
+    new ResizeObserver(() => {
+      depthChart.applyOptions({ width: container.clientWidth, height: container.clientHeight });
+    }).observe(container);
+  }
+
+  function updateDepthChart(bids, asks) {
+    if (!depthChart || !showingDepth) return;
+    // Build cumulative depth data
+    let cumBids = [];
+    let cumAsks = [];
+    let cumQty = 0;
+    // Bids: highest to lowest
+    for (let i = 0; i < bids.length; i++) {
+      cumQty += bids[i][1]; // amount
+      cumBids.push({ time: bids[i][0], value: cumQty }); // price as time
+    }
+    cumQty = 0;
+    for (let i = 0; i < asks.length; i++) {
+      cumQty += asks[i][1];
+      cumAsks.push({ time: asks[i][0], value: cumQty });
+    }
+    // lightweight-charts needs ascending time
+    cumBids.sort((a, b) => a.time - b.time);
+    cumAsks.sort((a, b) => a.time - b.time);
+    depthBidSeries.setData(cumBids);
+    depthAskSeries.setData(cumAsks);
+  }
+
+  $('#toggle-depth-btn').addEventListener('click', () => {
+    showingDepth = !showingDepth;
+    $('#toggle-depth-btn').classList.toggle('active', showingDepth);
+    $('#chart-container').classList.toggle('hidden', showingDepth);
+    $('#depth-container').classList.toggle('hidden', !showingDepth);
+    if (showingDepth && !depthChart) initDepthChart();
+  });
+
+  // ===== Order Book =====
+  function renderOrderBook(data) {
+    const asksEl = $('#asks-list');
+    const bidsEl = $('#bids-list');
+
+    const askRows = (data.asks || []).slice(0, 15);
+    const bidRows = (data.bids || []).slice(0, 15);
+    const maxTotal = Math.max(
+      ...askRows.map(a => a[0] * a[1]),
+      ...bidRows.map(b => b[0] * b[1]),
+      1
+    );
+
+    asksEl.innerHTML = askRows.map(([price, amount]) => {
+      const total = price * amount;
+      const pct = (total / maxTotal) * 100;
+      return `<div class="ob-row ask" data-price="${price}">
+        <div class="ob-bg" style="width:${pct}%"></div>
+        <span class="ob-price">${formatNum(price)}</span>
+        <span class="ob-amount">${amount.toFixed(4)}</span>
+        <span class="ob-total">${formatNum(total)}</span>
+      </div>`;
+    }).join('');
+
+    bidsEl.innerHTML = bidRows.map(([price, amount]) => {
+      const total = price * amount;
+      const pct = (total / maxTotal) * 100;
+      return `<div class="ob-row bid" data-price="${price}">
+        <div class="ob-bg" style="width:${pct}%"></div>
+        <span class="ob-price">${formatNum(price)}</span>
+        <span class="ob-amount">${amount.toFixed(4)}</span>
+        <span class="ob-total">${formatNum(total)}</span>
+      </div>`;
+    }).join('');
+
+    if (showingDepth) updateDepthChart(bidRows, askRows);
+
+    // Click on price to fill order form
+    $$('.ob-row').forEach(row => {
+      row.addEventListener('click', () => {
+        $('#order-price').value = row.dataset.price;
+        updateOrderTotal();
+      });
+    });
+  }
+
+  // ===== Trades List =====
+  function addTradeRow(trade, prepend = true) {
+    const list = $('#trades-list');
+    const side = trade.buyerId === userId || trade.makerOrderId === trade.sellOrderId ? 'buy' : 'sell';
+    const el = document.createElement('div');
+    el.className = `trade-row ${side}`;
+    const time = new Date(trade.timestamp);
+    el.innerHTML = `
+      <span class="trade-price">${formatNum(trade.price)}</span>
+      <span class="trade-amount">${trade.quantity.toFixed(6)}</span>
+      <span class="trade-time">${time.toLocaleTimeString()}</span>
+    `;
+    if (prepend) { list.prepend(el); } else { list.appendChild(el); }
+    // Keep list manageable
+    while (list.children.length > 50) list.lastChild.remove();
+  }
+
+  // ===== Order Form =====
+  // Type tabs
+  $$('.type-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      $$('.type-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      orderType = tab.dataset.type;
+
+      // Show/hide price fields
+      if (orderType === 'market') {
+        $('#price-group').style.display = 'none';
+        $('#stop-price-group').style.display = 'none';
+      } else if (orderType === 'stop-limit') {
+        $('#price-group').style.display = 'block';
+        $('#stop-price-group').style.display = 'block';
+      } else {
+        $('#price-group').style.display = 'block';
+        $('#stop-price-group').style.display = 'none';
+      }
+      updateOrderTotal();
+    });
+  });
+
+  // Side tabs
+  $$('.side-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      $$('.side-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      orderSide = tab.dataset.side;
+      updateOrderButton();
+      updateAvailable();
+      updateOrderTotal();
+    });
+  });
+
+  function updateOrderButton() {
+    const btn = $('#submit-order-btn');
+    const base = currentPair.split('/')[0];
+    btn.textContent = `${orderSide === 'buy' ? 'Buy' : 'Sell'} ${base}`;
+    btn.className = `btn-order ${orderSide}`;
+  }
+
+  function updateAvailable() {
+    const base = currentPair.split('/')[0];
+    if (orderSide === 'buy') {
+      $('#order-available').textContent = `${formatNum(balances.USDT || 0)} USDT`;
+    } else {
+      $('#order-available').textContent = `${(balances[base] || 0).toFixed(6)} ${base}`;
+    }
+  }
+
+  // Price +/- buttons
+  $('#price-minus').addEventListener('click', () => {
+    const info = pairs.find(p => p.symbol === currentPair);
+    const tick = info ? info.tickSize : 0.01;
+    const val = parseFloat($('#order-price').value) || 0;
+    $('#order-price').value = Math.max(0, val - tick).toFixed(2);
+    updateOrderTotal();
+  });
+  $('#price-plus').addEventListener('click', () => {
+    const info = pairs.find(p => p.symbol === currentPair);
+    const tick = info ? info.tickSize : 0.01;
+    const val = parseFloat($('#order-price').value) || 0;
+    $('#order-price').value = (val + tick).toFixed(2);
+    updateOrderTotal();
+  });
+
+  // Percentage buttons
+  $$('.pct-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const pct = parseInt(btn.dataset.pct) / 100;
+      const price = parseFloat($('#order-price').value) || currentPrices[currentPair] || 1;
+      const base = currentPair.split('/')[0];
+
+      if (orderSide === 'buy') {
+        const usdt = balances.USDT || 0;
+        const qty = (usdt * pct) / price;
+        $('#order-quantity').value = qty.toFixed(6);
+      } else {
+        const asset = balances[base] || 0;
+        $('#order-quantity').value = (asset * pct).toFixed(6);
+      }
+      updateOrderTotal();
+    });
+  });
+
+  // Live total calculation
+  $('#order-price').addEventListener('input', updateOrderTotal);
+  $('#order-quantity').addEventListener('input', updateOrderTotal);
+  $('#order-stop-price').addEventListener('input', updateOrderTotal);
+
+  function updateOrderTotal() {
+    const price = parseFloat($('#order-price').value) || currentPrices[currentPair] || 0;
+    const qty = parseFloat($('#order-quantity').value) || 0;
+    const total = price * qty;
+    const fee = total * feeRates.taker;
+    $('#order-total-value').textContent = `${formatNum(total)} USDT`;
+    $('#order-fee-value').textContent = `${formatNum(fee)} USDT`;
+  }
+
+  // Submit order
+  $('#order-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const price = parseFloat($('#order-price').value);
+    const quantity = parseFloat($('#order-quantity').value);
+    const stopPrice = parseFloat($('#order-stop-price').value);
+
+    if (!quantity || quantity <= 0) return;
+    if (orderType === 'limit' && (!price || price <= 0)) return;
+    if (orderType === 'stop-limit' && (!stopPrice || !price)) return;
+
+    const body = {
+      pair: currentPair,
+      side: orderSide,
+      type: orderType,
+      price: orderType !== 'market' ? price : null,
+      stopPrice: orderType === 'stop-limit' ? stopPrice : null,
+      quantity,
+      userId,
+    };
+
+    try {
+      const res = await fetch('/api/order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (!data.success) {
+        showToast({ type: 'sell', icon: '❌', title: 'Order Failed', detail: data.error });
+        return;
+      }
+
+      balances = data.balances;
+      updateBalanceDisplay();
+      updateAvailable();
+      $('#order-quantity').value = '';
+      updateOrderTotal();
+
+      // Show detailed match info for each fill
+      const base = currentPair.split('/')[0];
+      if (data.trades && data.trades.length > 0) {
+        data.trades.forEach(trade => {
+          const counterparty = orderSide === 'buy' ? trade.sellerId : trade.buyerId;
+          const counterName = counterparty.startsWith('BOT-') ? 'Market Maker' : counterparty;
+          showToast({
+            type: orderSide,
+            icon: orderSide === 'buy' ? '🟢' : '🔴',
+            title: `${userId} ${orderSide === 'buy' ? 'bought' : 'sold'} ${trade.quantity.toFixed(6)} ${base}`,
+            detail: `@ $${formatNum(trade.price)} | Counterparty: ${counterName}${data.order.remainingQty > 0 ? ` | Remaining: ${data.order.remainingQty.toFixed(6)} ${base}` : ' | Fully filled ✓'}`,
+          });
+        });
+      } else if (data.order.status === 'pending') {
+        showToast({ type: 'info', icon: '⏳', title: 'Stop Order Placed', detail: `Will trigger at $${formatNum(body.stopPrice)}` });
+      } else if (data.order.status === 'open') {
+        showToast({ type: 'info', icon: '📋', title: 'Limit Order Placed', detail: `${orderSide.toUpperCase()} ${quantity.toFixed(6)} ${base} @ $${formatNum(price)}` });
+      }
+
+
+      updateOpenOrders();
+    } catch (err) {
+      showToast({ type: 'sell', icon: '❌', title: 'Error', detail: err.message });
+    }
+  });
+
+  // ===== Open Orders =====
+  async function updateOpenOrders() {
+    try {
+      const res = await fetch(`/api/portfolio/${userId}`);
+      const data = await res.json();
+      balances = data.balances;
+      updateBalanceDisplay();
+      updateAvailable();
+
+      const list = $('#open-orders-list');
+      const orders = data.openOrders || [];
+      $('#open-orders-count').textContent = orders.length;
+
+      if (orders.length === 0) {
+        list.innerHTML = '<div class="empty-state">No open orders</div>';
+        return;
+      }
+
+      list.innerHTML = orders.map(o => {
+        const fillPct = o.quantity > 0 ? Math.round((o.filledQty / o.quantity) * 100) : 0;
+        const base = o.pair.split('/')[0];
+        const statusLabel = o.status === 'pending' ? 'STOP' : o.side.toUpperCase();
+        const statusClass = o.status === 'pending' ? 'pending' : o.side;
+        return `<div class="oo-row">
+          <span class="oo-side ${statusClass}">${statusLabel}</span>
+          <div class="oo-details">
+            ${o.pair} · ${o.price ? '$' + formatNum(o.price) : 'MKT'} × ${o.remainingQty.toFixed(6)} ${base}
+            ${o.stopPrice ? `<br>Stop: $${formatNum(o.stopPrice)}` : ''}
+          </div>
+          <div class="oo-filled">
+            ${fillPct}% filled
+            <span class="fill-bar"><span class="fill-bar-inner" style="width:${fillPct}%"></span></span>
+          </div>
+          <button class="oo-cancel" onclick="cancelOrder('${o.id}')">Cancel</button>
+        </div>`;
+      }).join('');
+    } catch { }
+  }
+
+  window.cancelOrder = async function (orderId) {
+    try {
+      const res = await fetch(`/api/order/${orderId}?userId=${userId}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (data.success) {
+        balances = data.balances;
+        updateBalanceDisplay();
+        updateAvailable();
+        updateOpenOrders();
+        showToast({ type: 'info', icon: '🗑️', title: 'Order Cancelled', detail: '' });
+      }
+    } catch { }
+  };
+
+  // ===== Balance Display =====
+  function updateBalanceDisplay() {
+    const usdt = balances.USDT || 0;
+    $('#header-usdt-balance').textContent = `$${formatNum(usdt)}`;
+  }
+
+  // ===== Portfolio Sidebar =====
+  $('#portfolio-toggle-btn').addEventListener('click', () => {
+    $('#portfolio-overlay').classList.remove('hidden');
+    fetchPortfolio();
+  });
+  $('#portfolio-close-btn').addEventListener('click', () => {
+    $('#portfolio-overlay').classList.add('hidden');
+  });
+  $('#portfolio-overlay').addEventListener('click', (e) => {
+    if (e.target === $('#portfolio-overlay')) {
+      $('#portfolio-overlay').classList.add('hidden');
+    }
+  });
+
+  // Portfolio tabs
+  $$('.ptab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      $$('.ptab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      $$('.portfolio-section').forEach(s => s.classList.add('hidden'));
+      $(`#ptab-${tab.dataset.tab}`).classList.remove('hidden');
+      if (tab.dataset.tab === 'allorders') loadAllOrders();
+    });
+  });
+
+  async function fetchPortfolio() {
+    try {
+      const res = await fetch(`/api/portfolio/${userId}`);
+      const data = await res.json();
+      balances = data.balances;
+      updateBalanceDisplay();
+      updateAvailable();
+
+      // Total value
+      $('#portfolio-total-value').textContent = `$${formatNum(data.totalValue || 0)}`;
+
+      // Balances tab
+      const balDiv = $('#portfolio-balances');
+      let html = '';
+
+      // USDT first
+      html += `<div class="bal-row">
+        <div class="bal-left"><div class="bal-icon">💵</div><div><div class="bal-symbol">USDT</div><div class="bal-name">Tether</div></div></div>
+        <div><div class="bal-amount">${formatNum(balances.USDT || 0)}</div></div>
+      </div>`;
+
+      // Then holdings
+      if (data.holdings) {
+        data.holdings.sort((a, b) => b.value - a.value);
+        data.holdings.forEach(h => {
+          const info = pairs.find(p => p.base === h.symbol);
+          html += `<div class="bal-row">
+            <div class="bal-left"><div class="bal-icon">${info?.baseIcon || '●'}</div><div><div class="bal-symbol">${h.symbol}</div><div class="bal-name">${info?.baseName || ''}</div></div></div>
+            <div><div class="bal-amount">${h.amount.toFixed(6)}</div><div class="bal-usd">≈ $${formatNum(h.value)}</div></div>
+          </div>`;
+        });
+      }
+      balDiv.innerHTML = html;
+
+      // Trade history tab
+      const tradesDiv = $('#portfolio-trades');
+      if (data.recentTrades && data.recentTrades.length > 0) {
+        tradesDiv.innerHTML = data.recentTrades.map(t => {
+          const isBuyer = t.buyerId === userId;
+          const time = new Date(t.timestamp);
+          return `<div class="pt-row">
+            <span class="pt-side ${isBuyer ? 'buy' : 'sell'}">${isBuyer ? 'BUY' : 'SELL'}</span>
+            <span class="pt-info">${t.pair} · ${t.quantity?.toFixed(6) || '—'} @ $${formatNum(t.price)} = $${formatNum(t.total || t.price * t.quantity)}</span>
+            <span class="pt-time">${time.toLocaleString()}</span>
+          </div>`;
+        }).join('');
+      } else {
+        tradesDiv.innerHTML = '<div class="empty-state">No trades yet</div>';
+      }
+    } catch { }
+  }
+
+  // Order history with filters
+  async function loadAllOrders() {
+    const status = $('#order-status-filter').value;
+    try {
+      const res = await fetch(`/api/orders/${userId}?status=${status}`);
+      const data = await res.json();
+      const div = $('#portfolio-all-orders');
+      if (data.orders && data.orders.length > 0) {
+        div.innerHTML = data.orders.map(o => {
+          const time = new Date(o.timestamp);
+          const fillPct = o.quantity > 0 ? Math.round((o.filledQty / o.quantity) * 100) : 0;
+          return `<div class="pt-row">
+            <span class="pt-side ${o.side}">${o.side.toUpperCase()}</span>
+            <span class="pt-info">
+              ${o.pair} · ${o.type} · $${o.price ? formatNum(o.price) : 'MKT'} × ${o.quantity.toFixed(6)}
+              <br>${o.status} · ${fillPct}% filled${o.fees ? ` · Fee: $${formatNum(o.fees)}` : ''}
+            </span>
+            <span class="pt-time">${time.toLocaleString()}</span>
+          </div>`;
+        }).join('');
+      } else {
+        div.innerHTML = '<div class="empty-state">No orders found</div>';
+      }
+    } catch { }
+  }
+
+  $('#order-status-filter').addEventListener('change', loadAllOrders);
+
+  // ===== Navigation =====
+  $$('.nav-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      $$('.nav-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      const page = tab.dataset.page;
+      // Show/hide pages
+      $('#page-trade').classList.toggle('hidden', page !== 'trade');
+      $('#stats-bar').classList.toggle('hidden', page !== 'trade');
+      $('#page-markets').classList.toggle('hidden', page !== 'markets');
+      $('#page-leaderboard').classList.toggle('hidden', page !== 'leaderboard');
+      if (page === 'markets') updateMarketsPage();
+      if (page === 'leaderboard') loadLeaderboard();
+    });
+  });
+
+  // ===== Markets Page =====
+  function updateMarketsPage() {
+    const grid = $('#markets-grid');
+    if (!grid) return;
+    grid.innerHTML = pairs.map(p => {
+      const price = currentPrices[p.symbol] || p.price;
+      const stats = allStats[p.symbol] || p.stats24h || {};
+      const chg = stats.change || 0;
+      return `<div class="market-card" onclick="switchToPair('${p.symbol}')">
+        <div class="mc-top">
+          <div class="mc-pair">
+            <div class="mc-icon">${p.baseIcon || '●'}</div>
+            <div><div class="mc-symbol">${p.symbol}</div><div class="mc-name">${p.baseName}</div></div>
+          </div>
+          <div class="mc-change ${chg >= 0 ? 'up' : 'down'}">${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%</div>
+        </div>
+        <div class="mc-price">$${formatNum(price)}</div>
+        <div class="mc-stats">
+          <span>Vol <span class="val">$${formatCompact(stats.volume || 0)}</span></span>
+          <span>High <span class="val">$${stats.high ? formatNum(stats.high) : '—'}</span></span>
+          <span>Low <span class="val">$${stats.low ? formatNum(stats.low) : '—'}</span></span>
+          <span>Trades <span class="val">${stats.count || 0}</span></span>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  window.switchToPair = function (pair) {
+    subscribeToPair(pair);
+    // Switch to trade page
+    $$('.nav-tab').forEach(t => t.classList.remove('active'));
+    $('#nav-trade').classList.add('active');
+    $('#page-trade').classList.remove('hidden');
+    $('#stats-bar').classList.remove('hidden');
+    $('#page-markets').classList.add('hidden');
+    $('#page-leaderboard').classList.add('hidden');
+    if (currentPrices[pair]) {
+      $('#order-price').value = currentPrices[pair].toFixed(2);
+    }
+    // Update dropdown
+    $$('.pair-item').forEach((el, i) => {
+      el.classList.toggle('active', pairs[i]?.symbol === pair);
+    });
+  };
+
+  // ===== Leaderboard =====
+  async function loadLeaderboard() {
+    try {
+      const res = await fetch('/api/leaderboard');
+      const data = await res.json();
+      const div = $('#leaderboard-table');
+      let html = `<div class="lb-header"><span>Rank</span><span>Trader</span><span>Volume</span><span>Trades</span></div>`;
+      if (data.leaderboard && data.leaderboard.length > 0) {
+        html += data.leaderboard.map((u, i) => {
+          const rankClass = i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : '';
+          const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i + 1}`;
+          return `<div class="lb-row">
+            <span class="lb-rank ${rankClass}">${medal}</span>
+            <span class="lb-user">${u.userId}</span>
+            <span class="lb-volume">$${formatCompact(u.volume)}</span>
+            <span class="lb-trades">${u.trades}</span>
+          </div>`;
+        }).join('');
+      } else {
+        html += '<div class="empty-state" style="padding:20px">No trades yet — start trading to appear here!</div>';
+      }
+      div.innerHTML = html;
+    } catch { }
+  }
+
+  // ===== Price Alerts =====
+  $('#alert-btn').addEventListener('click', () => {
+    $('#alerts-modal').classList.remove('hidden');
+    loadAlerts();
+  });
+  $('#alerts-close-btn').addEventListener('click', () => {
+    $('#alerts-modal').classList.add('hidden');
+  });
+  $('#alerts-modal').addEventListener('click', (e) => {
+    if (e.target === $('#alerts-modal')) {
+      $('#alerts-modal').classList.add('hidden');
+    }
+  });
+
+  function populateAlertPairs() {
+    const sel = $('#alert-pair');
+    sel.innerHTML = pairs.map(p => `<option value="${p.symbol}">${p.symbol}</option>`).join('');
+  }
+
+  $('#alert-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const pair = $('#alert-pair').value;
+    const targetPrice = parseFloat($('#alert-price').value);
+    const direction = $('#alert-direction').value;
+    if (!targetPrice) return;
+
+    await fetch('/api/alerts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId, pair, targetPrice, direction }),
+    });
+    $('#alert-price').value = '';
+    loadAlerts();
+    showToast({ type: 'info', icon: '🔔', title: 'Alert Set', detail: `${pair} ${direction} $${formatNum(targetPrice)}` });
+  });
+
+  async function loadAlerts() {
+    try {
+      const res = await fetch(`/api/alerts/${userId}`);
+      const data = await res.json();
+      const div = $('#alerts-list');
+      if (data.alerts && data.alerts.length > 0) {
+        div.innerHTML = data.alerts.map(a => `
+          <div class="alert-row">
+            <div class="alert-info">
+              <strong>${a.pair}</strong> ${a.direction === 'above' ? '↑' : '↓'} $${formatNum(a.targetPrice)}
+              <div class="alert-dir">${a.direction === 'above' ? 'Price goes above' : 'Price goes below'}</div>
+            </div>
+            <button class="alert-del" onclick="deleteAlert('${a._id || a.id}')">✕</button>
+          </div>
+        `).join('');
+      } else {
+        div.innerHTML = '<div class="empty-state">No active alerts</div>';
+      }
+    } catch { }
+  }
+
+  window.deleteAlert = async function (id) {
+    await fetch(`/api/alerts/${id}`, { method: 'DELETE' });
+    loadAlerts();
+  };
+
+  // ===== Logout =====
+  $('#logout-btn').addEventListener('click', () => {
+    if (socket) socket.disconnect();
+    userId = null;
+    balances = {};
+    $('#app').classList.add('hidden');
+    $('#login-overlay').classList.remove('hidden');
+    $('#user-id-input').value = '';
+  });
+
+  // ===== Toast System =====
+  function showToast({ type = 'info', icon = 'ℹ️', title, detail, duration = 5000 }) {
+    const container = $('#toast-container');
+    const el = document.createElement('div');
+    el.className = `toast ${type}`;
+    el.innerHTML = `
+      <span class="toast-icon">${icon}</span>
+      <div class="toast-body">
+        <div class="toast-title">${title}</div>
+        ${detail ? `<div class="toast-detail">${detail}</div>` : ''}
+      </div>
+      <button class="toast-close" onclick="this.parentElement.remove()">✕</button>
+    `;
+    container.appendChild(el);
+    setTimeout(() => {
+      el.classList.add('removing');
+      setTimeout(() => el.remove(), 300);
+    }, duration);
+  }
+
+  // ===== Helpers =====
+  function formatNum(n) {
+    if (n === null || n === undefined) return '—';
+    if (n >= 1000) return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    if (n >= 1) return n.toFixed(4);
+    return n.toFixed(6);
+  }
+
+  function formatCompact(n) {
+    if (!n || n === 0) return '0';
+    if (n >= 1e9) return (n / 1e9).toFixed(2) + 'B';
+    if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M';
+    if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
+    return n.toFixed(2);
+  }
+
+  // ===== Init =====
+  initChart();
+
+})();
+
+
+--- src/simulation/PriceSimulator.js ---
+// Price Simulator — generates bot orders to create market activity
+// Uses real Binance prices as anchors; does NOT override them
+
+const { TRADING_PAIRS, currentPrices } = require('../data/assets');
+
+class PriceSimulator {
+  constructor(matchingEngine, userStore) {
+    this.engine = matchingEngine;
+    this.userStore = userStore;
+    this.interval = null;
+    this.seedDelay = null;
+    this.botIds = ['BOT-MM-001', 'BOT-MM-002', 'BOT-MM-003', 'BOT-ARB-001', 'BOT-RETAIL-001'];
+    this.tickInterval = 3000; // ms between bot orders
+    this.seeded = false;
+
+    // Create bot accounts
+    this.botIds.forEach(id => {
+      const user = this.userStore.getOrCreateUser(id);
+      user.balances.USDT = 10000000;
+      TRADING_PAIRS.forEach(pair => {
+        user.balances[pair.base] = 10000;
+      });
+    });
+  }
+
+  start() {
+    if (this.interval) return;
+
+    // Wait 6 seconds for Binance prices to arrive before seeding
+    this.seedDelay = setTimeout(() => {
+      this._seedOrderBooks();
+      this.seeded = true;
+      console.log('📈 Order books seeded with real market prices');
+
+      // Start continuous simulation
+      this.interval = setInterval(() => {
+        this._tick();
+      }, this.tickInterval);
+    }, 6000);
+  }
+
+  stop() {
+    if (this.seedDelay) { clearTimeout(this.seedDelay); this.seedDelay = null; }
+    if (this.interval) { clearInterval(this.interval); this.interval = null; }
+  }
+
+  _seedOrderBooks() {
+    TRADING_PAIRS.forEach(pair => {
+      const price = currentPrices[pair.symbol];
+      const spread = price * 0.0008; // 0.08% spread
+
+      for (let i = 0; i < 15; i++) {
+        const bidPrice = price - spread - (price * 0.0004 * (i + 1));
+        const askPrice = price + spread + (price * 0.0004 * (i + 1));
+
+        const baseQty = price >= 1000 ? 0.1 : (price >= 10 ? 5 : 100);
+        const qty = baseQty * (1 + Math.random() * 2) * (1 + i * 0.3);
+
+        const botId = this.botIds[Math.floor(Math.random() * this.botIds.length)];
+
+        this.engine.placeOrder({
+          pair: pair.symbol,
+          side: 'buy',
+          type: 'limit',
+          price: Math.round(bidPrice / pair.tickSize) * pair.tickSize,
+          quantity: Math.round(qty * 10000) / 10000,
+          userId: botId,
+        });
+
+        this.engine.placeOrder({
+          pair: pair.symbol,
+          side: 'sell',
+          type: 'limit',
+          price: Math.round(askPrice / pair.tickSize) * pair.tickSize,
+          quantity: Math.round(qty * 10000) / 10000,
+          userId: botId,
+        });
+      }
+    });
+  }
+
+  _tick() {
+    // Pick a random pair
+    const pair = TRADING_PAIRS[Math.floor(Math.random() * TRADING_PAIRS.length)];
+    const price = currentPrices[pair.symbol]; // use real Binance price as anchor
+
+    // Do NOT mutate currentPrices — let the Binance feed control prices
+    // Just place orders near the current real price
+
+    const botId = this.botIds[Math.floor(Math.random() * this.botIds.length)];
+    const side = Math.random() > 0.5 ? 'buy' : 'sell';
+    const isMarket = Math.random() < 0.12; // 12% chance of market order
+
+    const baseQty = price >= 1000 ? 0.05 : (price >= 10 ? 2 : 50);
+    const qty = baseQty * (0.5 + Math.random() * 1.5);
+
+    if (isMarket) {
+      this.engine.placeOrder({
+        pair: pair.symbol,
+        side,
+        type: 'market',
+        price: null,
+        quantity: Math.round(qty * 10000) / 10000,
+        userId: botId,
+      });
+    } else {
+      // Limit order near current REAL price (small offset)
+      const offset = price * 0.002 * (Math.random() * 2 - 1);
+      const limitPrice = side === 'buy'
+        ? price - Math.abs(offset)
+        : price + Math.abs(offset);
+
+      this.engine.placeOrder({
+        pair: pair.symbol,
+        side,
+        type: 'limit',
+        price: Math.round(Math.max(limitPrice, pair.tickSize) / pair.tickSize) * pair.tickSize,
+        quantity: Math.round(qty * 10000) / 10000,
+        userId: botId,
+      });
+    }
+  }
+}
+
+module.exports = PriceSimulator;
+
+
+--- src/models/Order.js ---
+// Mongoose Order Model
+
+const mongoose = require('mongoose');
+
+const fillSchema = new mongoose.Schema({
+  tradeId: String,
+  price: Number,
+  quantity: Number,
+  timestamp: Date,
+}, { _id: false });
+
+const orderSchema = new mongoose.Schema({
+  orderId: {
+    type: String,
+    required: true,
+    unique: true,
+    index: true,
+  },
+  pair: {
+    type: String,
+    required: true,
+    index: true,
+  },
+  side: {
+    type: String,
+    enum: ['buy', 'sell'],
+    required: true,
+  },
+  type: {
+    type: String,
+    enum: ['limit', 'market'],
+    required: true,
+  },
+  price: Number,
+  quantity: {
+    type: Number,
+    required: true,
+  },
+  filledQty: {
+    type: Number,
+    default: 0,
+  },
+  remainingQty: {
+    type: Number,
+  },
+  status: {
+    type: String,
+    enum: ['open', 'partially_filled', 'filled', 'cancelled'],
+    default: 'open',
+    index: true,
+  },
+  userId: {
+    type: String,
+    required: true,
+    index: true,
+  },
+  fills: [fillSchema],
+  timestamp: {
+    type: Date,
+    default: Date.now,
+    index: true,
+  },
+}, {
+  timestamps: true,
+  collection: 'orders',
+});
+
+orderSchema.index({ userId: 1, status: 1 });
+orderSchema.index({ userId: 1, timestamp: -1 });
+
+const Order = mongoose.model('Order', orderSchema);
+
+module.exports = Order;
+
+
+--- src/models/User.js ---
+// Mongoose User Model
+
+const mongoose = require('mongoose');
+
+const userSchema = new mongoose.Schema({
+  userId: {
+    type: String,
+    required: true,
+    unique: true,
+    trim: true,
+    index: true,
+  },
+  balances: {
+    type: Map,
+    of: Number,
+    default: {},
+  },
+  createdAt: {
+    type: Date,
+    default: Date.now,
+  },
+  lastLogin: {
+    type: Date,
+    default: Date.now,
+  },
+  totalTrades: {
+    type: Number,
+    default: 0,
+  },
+  totalVolume: {
+    type: Number,
+    default: 0,
+  },
+}, {
+  timestamps: true,
+  collection: 'users',
+});
+
+// Convert Mongoose Map to plain object for the app
+userSchema.methods.toBalancesObject = function () {
+  const obj = {};
+  if (this.balances) {
+    this.balances.forEach((val, key) => {
+      obj[key] = val;
+    });
+  }
+  return obj;
+};
+
+const User = mongoose.model('User', userSchema);
+
+module.exports = User;
+
+
+--- src/models/Trade.js ---
+// Mongoose Trade Model
+
+const mongoose = require('mongoose');
+
+const tradeSchema = new mongoose.Schema({
+  tradeId: {
+    type: String,
+    required: true,
+    unique: true,
+    index: true,
+  },
+  pair: {
+    type: String,
+    required: true,
+    index: true,
+  },
+  price: {
+    type: Number,
+    required: true,
+  },
+  quantity: {
+    type: Number,
+    required: true,
+  },
+  buyOrderId: String,
+  sellOrderId: String,
+  buyerId: {
+    type: String,
+    required: true,
+    index: true,
+  },
+  sellerId: {
+    type: String,
+    required: true,
+    index: true,
+  },
+  makerOrderId: String,
+  takerOrderId: String,
+  total: {
+    type: Number, // price * quantity
+  },
+  timestamp: {
+    type: Date,
+    default: Date.now,
+    index: true,
+  },
+}, {
+  timestamps: false,
+  collection: 'trades',
+});
+
+// Compound index for querying user trades
+tradeSchema.index({ buyerId: 1, timestamp: -1 });
+tradeSchema.index({ sellerId: 1, timestamp: -1 });
+tradeSchema.index({ pair: 1, timestamp: -1 });
+
+const Trade = mongoose.model('Trade', tradeSchema);
+
+module.exports = Trade;
+
+
+--- src/models/Alert.js ---
+// Mongoose Price Alert Model
+
+const mongoose = require('mongoose');
+
+const alertSchema = new mongoose.Schema({
+  userId: { type: String, required: true, index: true },
+  pair: { type: String, required: true },
+  targetPrice: { type: Number, required: true },
+  direction: { type: String, enum: ['above', 'below'], required: true },
+  triggered: { type: Boolean, default: false },
+  createdAt: { type: Date, default: Date.now },
+  triggeredAt: { type: Date },
+}, {
+  collection: 'alerts',
+});
+
+alertSchema.index({ userId: 1, triggered: 1 });
+
+const Alert = mongoose.model('Alert', alertSchema);
+module.exports = Alert;
+
+
+--- src/db/connection.js ---
+// MongoDB Connection Manager
+
+const mongoose = require('mongoose');
+
+let isConnected = false;
+
+async function connectDB() {
+  if (isConnected) return true;
+
+  const uri = process.env.MONGODB_URI;
+  if (!uri) {
+    console.warn('⚠️ MONGODB_URI not set — running without database persistence');
+    return false;
+  }
+
+  try {
+    await mongoose.connect(uri, {
+      serverSelectionTimeoutMS: 15000,
+      socketTimeoutMS: 20000,
+    });
+    isConnected = true;
+    console.log('✅ Connected to MongoDB Atlas');
+
+    mongoose.connection.on('error', (err) => {
+      console.error('❌ MongoDB connection error:', err.message);
+    });
+
+    mongoose.connection.on('disconnected', () => {
+      console.warn('⚠️ MongoDB disconnected');
+      isConnected = false;
+    });
+
+    return true;
+  } catch (err) {
+    console.warn('⚠️ Could not connect to MongoDB:', err.message);
+    console.warn('⚠️ The exchange will run without database persistence.');
+    console.warn('💡 If using MongoDB Atlas, make sure your current IP is whitelisted:');
+    console.warn('   https://cloud.mongodb.com → Network Access → Add Current IP');
+    return false;
+  }
+}
+
+function isDBConnected() {
+  return isConnected && mongoose.connection.readyState === 1;
+}
+
+function getConnection() {
+  return mongoose.connection;
+}
+
+module.exports = { connectDB, isDBConnected, getConnection };
+
+
+--- src/data/users.js ---
+// User Store — In-memory cache backed by MongoDB persistence
+// Hot data stays in memory for fast matching; DB persists across restarts
+
+const { ASSETS } = require('./assets');
+const UserModel = require('../models/User');
+const { isDBConnected } = require('../db/connection');
+
+const users = {};
+const INITIAL_USDT_BALANCE = 100000;
+
+// ===== In-memory operations (fast, used by matching engine) =====
+
+function getOrCreateUserSync(userId) {
+  if (!users[userId]) {
+    const balances = { USDT: INITIAL_USDT_BALANCE };
+    ASSETS.forEach(a => { balances[a.symbol] = 0; });
+    users[userId] = {
+      id: userId,
+      balances,
+      openOrders: [],
+      tradeHistory: [],
+      createdAt: Date.now(),
+      _dirty: true, // needs DB sync
+    };
+  }
+  return users[userId];
+}
+
+function getUser(userId) {
+  return users[userId] || null;
+}
+
+function userExists(userId) {
+  return !!users[userId];
+}
+
+function lockFunds(userId, asset, amount) {
+  const user = users[userId];
+  if (!user) return false;
+  if (user.balances[asset] < amount) return false;
+  user.balances[asset] -= amount;
+  user._dirty = true;
+  return true;
+}
+
+function creditFunds(userId, asset, amount) {
+  const user = users[userId];
+  if (!user) return false;
+  user.balances[asset] = (user.balances[asset] || 0) + amount;
+  user._dirty = true;
+  return true;
+}
+
+function unlockFunds(userId, asset, amount) {
+  return creditFunds(userId, asset, amount);
+}
+
+// ===== MongoDB persistence operations =====
+
+/**
+ * Login/create user — loads from DB or creates new user in both memory + DB
+ */
+async function loginUser(userId) {
+  // Check memory first
+  if (users[userId]) {
+    // Update last login in DB (non-blocking)
+    if (isDBConnected()) {
+      UserModel.updateOne({ userId }, { lastLogin: new Date() }).catch(() => {});
+    }
+    return users[userId];
+  }
+
+  // If DB not connected, just create in memory
+  if (!isDBConnected()) {
+    return getOrCreateUserSync(userId);
+  }
+
+  // Try to load from DB
+  try {
+    let dbUser = await UserModel.findOne({ userId });
+
+    if (dbUser) {
+      // Load from DB into memory
+      const balances = dbUser.toBalancesObject();
+      users[userId] = {
+        id: userId,
+        balances,
+        openOrders: [],
+        tradeHistory: [],
+        createdAt: dbUser.createdAt.getTime(),
+        _dirty: false,
+      };
+
+      // Update last login
+      dbUser.lastLogin = new Date();
+      dbUser.save().catch(() => {});
+
+      console.log(`👤 User ${userId} loaded from database`);
+      return users[userId];
+    }
+
+    // Create new user in DB
+    const balances = { USDT: INITIAL_USDT_BALANCE };
+    ASSETS.forEach(a => { balances[a.symbol] = 0; });
+
+    const balancesMap = new Map(Object.entries(balances));
+
+    dbUser = new UserModel({
+      userId,
+      balances: balancesMap,
+      createdAt: new Date(),
+      lastLogin: new Date(),
+    });
+    await dbUser.save();
+
+    users[userId] = {
+      id: userId,
+      balances,
+      openOrders: [],
+      tradeHistory: [],
+      createdAt: Date.now(),
+      _dirty: false,
+    };
+
+    console.log(`👤 New user ${userId} created in database`);
+    return users[userId];
+
+  } catch (err) {
+    console.error(`❌ DB error for user ${userId}:`, err.message);
+    // Fallback to in-memory only
+    return getOrCreateUserSync(userId);
+  }
+}
+
+/**
+ * Save user balances to DB (called after trades)
+ */
+async function persistUserBalances(userId) {
+  if (!isDBConnected()) return;
+  const user = users[userId];
+  if (!user || !user._dirty) return;
+  
+  // Skip bot users
+  if (userId.startsWith('BOT-')) return;
+
+  try {
+    const balancesMap = new Map(Object.entries(user.balances));
+    await UserModel.updateOne(
+      { userId },
+      { 
+        balances: balancesMap,
+        $inc: { totalTrades: 1 },
+      },
+      { upsert: true }
+    );
+    user._dirty = false;
+  } catch (err) {
+    console.error(`❌ Failed to persist balances for ${userId}:`, err.message);
+  }
+}
+
+/**
+ * Batch persist all dirty users (called periodically)
+ */
+async function persistAllDirtyUsers() {
+  if (!isDBConnected()) return;
+  const dirtyUsers = Object.entries(users).filter(
+    ([id, u]) => u._dirty && !id.startsWith('BOT-')
+  );
+
+  if (dirtyUsers.length === 0) return;
+
+  const bulkOps = dirtyUsers.map(([id, user]) => ({
+    updateOne: {
+      filter: { userId: id },
+      update: { balances: new Map(Object.entries(user.balances)) },
+      upsert: true,
+    },
+  }));
+
+  try {
+    await UserModel.bulkWrite(bulkOps);
+    dirtyUsers.forEach(([, user]) => { user._dirty = false; });
+  } catch (err) {
+    console.error('❌ Bulk persist error:', err.message);
+  }
+}
+
+module.exports = {
+  users,
+  getOrCreateUser: getOrCreateUserSync,
+  getUser,
+  userExists,
+  lockFunds,
+  creditFunds,
+  unlockFunds,
+  loginUser,
+  persistUserBalances,
+  persistAllDirtyUsers,
+  INITIAL_USDT_BALANCE,
+};
+
+
+--- src/data/assets.js ---
+// Available crypto assets and trading pairs
+
+const ASSETS = [
+  { symbol: 'BTC',   name: 'Bitcoin',        icon: '₿',  seedPrice: 67500.00 },
+  { symbol: 'ETH',   name: 'Ethereum',       icon: 'Ξ',  seedPrice: 3450.00  },
+  { symbol: 'SOL',   name: 'Solana',         icon: '◎',  seedPrice: 178.50   },
+  { symbol: 'ADA',   name: 'Cardano',        icon: '₳',  seedPrice: 0.62     },
+  { symbol: 'DOT',   name: 'Polkadot',       icon: '●',  seedPrice: 8.45     },
+  { symbol: 'LINK',  name: 'Chainlink',      icon: '⬡',  seedPrice: 18.30    },
+  { symbol: 'AVAX',  name: 'Avalanche',      icon: '▲',  seedPrice: 42.80    },
+  { symbol: 'MATIC', name: 'Polygon',        icon: '⬠',  seedPrice: 0.98     },
+  { symbol: 'UNI',   name: 'Uniswap',        icon: '🦄', seedPrice: 12.50    },
+  { symbol: 'ATOM',  name: 'Cosmos',         icon: '⚛',  seedPrice: 11.20    },
+];
+
+const QUOTE_ASSET = { symbol: 'USDT', name: 'Tether', icon: '$' };
+
+const TRADING_PAIRS = ASSETS.map(asset => ({
+  symbol: `${asset.symbol}/USDT`,
+  base: asset.symbol,
+  quote: 'USDT',
+  baseName: asset.name,
+  baseIcon: asset.icon,
+  seedPrice: asset.seedPrice,
+  tickSize: asset.seedPrice >= 100 ? 0.01 : 0.0001,
+  minQty: asset.seedPrice >= 1000 ? 0.0001 : 0.01,
+}));
+
+// Current market prices (will be mutated by simulator)
+const currentPrices = {};
+TRADING_PAIRS.forEach(pair => {
+  currentPrices[pair.symbol] = pair.seedPrice;
+});
+
+module.exports = { ASSETS, QUOTE_ASSET, TRADING_PAIRS, currentPrices };
+
+
+--- src/engine/TradeHistory.js ---
+// Trade History — stores trades, generates OHLCV candles and 24h market stats
+
+class TradeHistory {
+  constructor() {
+    this.trades = {};  // pair -> trades[]
+    this.stats24h = {}; // pair -> { volume, high, low, open, close, count, change }
+  }
+
+  addTrade(trade) {
+    if (!this.trades[trade.pair]) this.trades[trade.pair] = [];
+    this.trades[trade.pair].push(trade);
+
+    // Keep only last 2000 trades per pair
+    if (this.trades[trade.pair].length > 2000) {
+      this.trades[trade.pair] = this.trades[trade.pair].slice(-2000);
+    }
+
+    // Update 24h stats
+    this._updateStats(trade.pair);
+  }
+
+  getRecentTrades(pair, limit = 50) {
+    const t = this.trades[pair] || [];
+    return t.slice(-limit).reverse();
+  }
+
+  getLastPrice(pair) {
+    const t = this.trades[pair];
+    if (!t || t.length === 0) return null;
+    return t[t.length - 1].price;
+  }
+
+  // 24h Market Stats
+  _updateStats(pair) {
+    const t = this.trades[pair] || [];
+    const now = Date.now();
+    const cutoff = now - 86400000; // 24h ago
+
+    const recent = t.filter(tr => tr.timestamp >= cutoff);
+    if (recent.length === 0) {
+      this.stats24h[pair] = null;
+      return;
+    }
+
+    const prices = recent.map(tr => tr.price);
+    const open = recent[0].price;
+    const close = recent[recent.length - 1].price;
+    const high = Math.max(...prices);
+    const low = Math.min(...prices);
+    const volume = recent.reduce((s, tr) => s + (tr.quantity * tr.price), 0);
+    const count = recent.length;
+    const change = open > 0 ? ((close - open) / open) * 100 : 0;
+
+    this.stats24h[pair] = {
+      pair,
+      open, high, low, close,
+      volume,
+      count,
+      change: Math.round(change * 100) / 100,
+      updatedAt: now,
+    };
+  }
+
+  getStats24h(pair) {
+    return this.stats24h[pair] || {
+      pair,
+      open: 0, high: 0, low: 0, close: 0,
+      volume: 0, count: 0, change: 0,
+    };
+  }
+
+  getAllStats24h() {
+    return { ...this.stats24h };
+  }
+
+  // OHLCV candles
+  getCandles(pair, intervalMs = 60000, limit = 100) {
+    const t = this.trades[pair] || [];
+    if (t.length === 0) return [];
+
+    const candles = [];
+    const now = Date.now();
+    const start = now - (limit * intervalMs);
+
+    let candleStart = start;
+    let candleEnd = candleStart + intervalMs;
+
+    let open = null, high = -Infinity, low = Infinity, close = null, volume = 0;
+    let tradeIdx = 0;
+
+    while (tradeIdx < t.length && t[tradeIdx].timestamp < start) tradeIdx++;
+
+    for (let i = 0; i < limit; i++) {
+      open = null; high = -Infinity; low = Infinity; close = null; volume = 0;
+
+      while (tradeIdx < t.length && t[tradeIdx].timestamp < candleEnd) {
+        const trade = t[tradeIdx];
+        if (trade.timestamp >= candleStart) {
+          if (open === null) open = trade.price;
+          high = Math.max(high, trade.price);
+          low = Math.min(low, trade.price);
+          close = trade.price;
+          volume += trade.quantity;
+        }
+        tradeIdx++;
+      }
+
+      if (open === null) {
+        const lastClose = candles.length > 0 ? candles[candles.length - 1].close : null;
+        if (lastClose !== null) {
+          open = lastClose; high = lastClose; low = lastClose; close = lastClose;
+        }
+      }
+
+      if (open !== null) {
+        candles.push({
+          time: Math.floor(candleStart / 1000),
+          open, high, low, close,
+          volume: Math.round(volume * 10000) / 10000,
+        });
+      }
+
+      candleStart = candleEnd;
+      candleEnd = candleStart + intervalMs;
+    }
+
+    return candles;
+  }
+
+  // Leaderboard — top traders by volume
+  getLeaderboard(limit = 20) {
+    const userStats = {};
+
+    Object.values(this.trades).forEach(pairTrades => {
+      pairTrades.forEach(trade => {
+        // Skip bots
+        if (trade.buyerId.startsWith('BOT-') && trade.sellerId.startsWith('BOT-')) return;
+
+        const tradeValue = trade.price * trade.quantity;
+
+        [trade.buyerId, trade.sellerId].forEach(uid => {
+          if (uid.startsWith('BOT-')) return;
+          if (!userStats[uid]) {
+            userStats[uid] = { userId: uid, volume: 0, trades: 0, fees: 0 };
+          }
+          userStats[uid].volume += tradeValue;
+          userStats[uid].trades += 1;
+          userStats[uid].fees += (trade.makerFee || 0) + (trade.takerFee || 0);
+        });
+      });
+    });
+
+    return Object.values(userStats)
+      .sort((a, b) => b.volume - a.volume)
+      .slice(0, limit);
+  }
+}
+
+module.exports = TradeHistory;
+
+
+--- src/engine/OrderBook.js ---
+// Order Book — maintains sorted bid and ask arrays for a single trading pair
+
+class OrderBook {
+  constructor(pairSymbol) {
+    this.pair = pairSymbol;
+    this.bids = []; // sorted descending by price (highest first)
+    this.asks = []; // sorted ascending by price (lowest first)
+  }
+
+  addBid(order) {
+    const idx = this._sortedInsertIndex(this.bids, order.price, 'desc');
+    this.bids.splice(idx, 0, order);
+  }
+
+  addAsk(order) {
+    const idx = this._sortedInsertIndex(this.asks, order.price, 'asc');
+    this.asks.splice(idx, 0, order);
+  }
+
+  removeBid(orderId) {
+    const idx = this.bids.findIndex(o => o.id === orderId);
+    if (idx !== -1) return this.bids.splice(idx, 1)[0];
+    return null;
+  }
+
+  removeAsk(orderId) {
+    const idx = this.asks.findIndex(o => o.id === orderId);
+    if (idx !== -1) return this.asks.splice(idx, 1)[0];
+    return null;
+  }
+
+  removeOrder(orderId) {
+    return this.removeBid(orderId) || this.removeAsk(orderId);
+  }
+
+  getBestBid() {
+    return this.bids.length > 0 ? this.bids[0] : null;
+  }
+
+  getBestAsk() {
+    return this.asks.length > 0 ? this.asks[0] : null;
+  }
+
+  getSpread() {
+    const bid = this.getBestBid();
+    const ask = this.getBestAsk();
+    if (!bid || !ask) return null;
+    return ask.price - bid.price;
+  }
+
+  getDepth(levels = 20) {
+    const aggregateSide = (orders, maxLevels) => {
+      const map = new Map();
+      for (const order of orders) {
+        const key = order.price;
+        if (!map.has(key)) map.set(key, { price: key, quantity: 0, orders: 0 });
+        const level = map.get(key);
+        level.quantity += order.remainingQty;
+        level.orders += 1;
+        if (map.size >= maxLevels * 2) break; // rough limit
+      }
+      return Array.from(map.values()).slice(0, maxLevels);
+    };
+
+    return {
+      bids: aggregateSide(this.bids, levels),
+      asks: aggregateSide(this.asks, levels),
+    };
+  }
+
+  _sortedInsertIndex(arr, price, direction) {
+    let lo = 0, hi = arr.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1;
+      const shouldGoLeft = direction === 'desc'
+        ? arr[mid].price >= price
+        : arr[mid].price <= price;
+      if (shouldGoLeft) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo;
+  }
+}
+
+module.exports = OrderBook;
+
+
+--- src/engine/MatchingEngine.js ---
+// Matching Engine — Advanced
+// Supports: limit, market, stop-limit orders with partial fills and fees
+
+const { v4: uuidv4 } = require('uuid');
+const EventEmitter = require('events');
+const OrderBook = require('./OrderBook');
+const TradeHistory = require('./TradeHistory');
+
+// Fee rates
+const MAKER_FEE = 0.001;  // 0.1%
+const TAKER_FEE = 0.0015; // 0.15%
+
+class MatchingEngine extends EventEmitter {
+  constructor() {
+    super();
+    this.orderBooks = {};  // pair -> OrderBook
+    this.tradeHistory = new TradeHistory();
+    this.allOrders = {};   // orderId -> order
+    this.stopOrders = {};  // pair -> [stop orders]
+  }
+
+  getOrCreateBook(pair) {
+    if (!this.orderBooks[pair]) {
+      this.orderBooks[pair] = new OrderBook(pair);
+    }
+    return this.orderBooks[pair];
+  }
+
+  /**
+   * Place an order
+   * @param {Object} params
+   * @param {string} params.pair
+   * @param {string} params.side - 'buy' or 'sell'
+   * @param {string} params.type - 'limit', 'market', or 'stop-limit'
+   * @param {number} params.price - limit price
+   * @param {number} params.stopPrice - stop trigger price (for stop-limit)
+   * @param {number} params.quantity
+   * @param {string} params.userId
+   * @returns {Object} { order, trades }
+   */
+  placeOrder({ pair, side, type, price, stopPrice, quantity, userId }) {
+    const order = {
+      id: uuidv4(),
+      pair,
+      side,
+      type,
+      price: type === 'market' ? null : parseFloat(price),
+      stopPrice: type === 'stop-limit' ? parseFloat(stopPrice) : null,
+      quantity: parseFloat(quantity),
+      remainingQty: parseFloat(quantity),
+      filledQty: 0,
+      status: type === 'stop-limit' ? 'pending' : 'open',
+      userId,
+      timestamp: Date.now(),
+      fills: [],
+      fees: 0,
+    };
+
+    this.allOrders[order.id] = order;
+    this.emit('order:created', order);
+
+    // Stop-limit orders are held until the stop price is triggered
+    if (type === 'stop-limit') {
+      if (!this.stopOrders[pair]) this.stopOrders[pair] = [];
+      this.stopOrders[pair].push(order);
+      this.emit('order:updated', order);
+      return { order, trades: [] };
+    }
+
+    // Try to match
+    const trades = this._matchOrder(order);
+
+    // If order still has remaining qty and it's a limit order, add to book
+    if (order.remainingQty > 0 && order.type === 'limit') {
+      const book = this.getOrCreateBook(pair);
+      if (order.side === 'buy') {
+        book.addBid(order);
+      } else {
+        book.addAsk(order);
+      }
+      this.emit('orderbook:update', pair, book.getDepth());
+    } else if (order.remainingQty > 0 && order.type === 'market') {
+      order.status = order.filledQty > 0 ? 'partially_filled' : 'cancelled';
+      this.emit('order:updated', order);
+    }
+
+    // Check if any stop orders should trigger
+    if (trades.length > 0) {
+      const lastPrice = trades[trades.length - 1].price;
+      this._checkStopOrders(pair, lastPrice);
+    }
+
+    return { order, trades };
+  }
+
+  _matchOrder(incomingOrder) {
+    const book = this.getOrCreateBook(incomingOrder.pair);
+    const trades = [];
+    const isBuy = incomingOrder.side === 'buy';
+    const opposingSide = isBuy ? book.asks : book.bids;
+
+    while (incomingOrder.remainingQty > 0 && opposingSide.length > 0) {
+      const bestOrder = opposingSide[0];
+
+      // Check if prices cross
+      if (incomingOrder.type === 'limit') {
+        if (isBuy && incomingOrder.price < bestOrder.price) break;
+        if (!isBuy && incomingOrder.price > bestOrder.price) break;
+      }
+
+      // Determine fill quantity
+      const fillQty = Math.min(incomingOrder.remainingQty, bestOrder.remainingQty);
+      const fillPrice = bestOrder.price; // maker price
+
+      // Calculate fees
+      const tradeValue = fillPrice * fillQty;
+      const makerFee = tradeValue * MAKER_FEE;
+      const takerFee = tradeValue * TAKER_FEE;
+
+      // Execute the fill
+      incomingOrder.remainingQty -= fillQty;
+      incomingOrder.filledQty += fillQty;
+      incomingOrder.fees += takerFee;
+      bestOrder.remainingQty -= fillQty;
+      bestOrder.filledQty += fillQty;
+      bestOrder.fees = (bestOrder.fees || 0) + makerFee;
+
+      // Create trade record
+      const trade = {
+        id: uuidv4(),
+        pair: incomingOrder.pair,
+        price: fillPrice,
+        quantity: fillQty,
+        total: tradeValue,
+        buyOrderId: isBuy ? incomingOrder.id : bestOrder.id,
+        sellOrderId: isBuy ? bestOrder.id : incomingOrder.id,
+        buyerId: isBuy ? incomingOrder.userId : bestOrder.userId,
+        sellerId: isBuy ? bestOrder.userId : incomingOrder.userId,
+        makerOrderId: bestOrder.id,
+        takerOrderId: incomingOrder.id,
+        makerFee,
+        takerFee,
+        timestamp: Date.now(),
+      };
+
+      trades.push(trade);
+      this.tradeHistory.addTrade(trade);
+
+      // Record fill on both orders
+      const fillRecord = {
+        tradeId: trade.id,
+        price: fillPrice,
+        quantity: fillQty,
+        fee: 0,
+        timestamp: trade.timestamp,
+      };
+      incomingOrder.fills.push({ ...fillRecord, fee: takerFee });
+      bestOrder.fills.push({ ...fillRecord, fee: makerFee });
+
+      // Update statuses
+      if (bestOrder.remainingQty <= 0) {
+        bestOrder.status = 'filled';
+        opposingSide.shift();
+        this.emit('order:updated', bestOrder);
+      } else {
+        bestOrder.status = 'partially_filled';
+        this.emit('order:updated', bestOrder);
+      }
+
+      // Emit trade
+      this.emit('trade:executed', trade);
+    }
+
+    // Update incoming order status
+    if (incomingOrder.remainingQty <= 0) {
+      incomingOrder.status = 'filled';
+    } else if (incomingOrder.filledQty > 0) {
+      incomingOrder.status = 'partially_filled';
+    }
+    this.emit('order:updated', incomingOrder);
+
+    if (trades.length > 0) {
+      this.emit('orderbook:update', incomingOrder.pair, book.getDepth());
+    }
+
+    return trades;
+  }
+
+  /**
+   * Check and trigger stop-limit orders when price moves
+   */
+  _checkStopOrders(pair, currentPrice) {
+    if (!this.stopOrders[pair] || this.stopOrders[pair].length === 0) return;
+
+    const triggered = [];
+    this.stopOrders[pair] = this.stopOrders[pair].filter(order => {
+      if (order.status !== 'pending') return false;
+
+      // Buy stop: triggers when price >= stopPrice (breaking out above)
+      // Sell stop: triggers when price <= stopPrice (breaking down below)
+      const shouldTrigger = order.side === 'buy'
+        ? currentPrice >= order.stopPrice
+        : currentPrice <= order.stopPrice;
+
+      if (shouldTrigger) {
+        triggered.push(order);
+        return false;
+      }
+      return true;
+    });
+
+    // Convert triggered stop orders into limit orders and match
+    triggered.forEach(order => {
+      order.type = 'limit';
+      order.status = 'open';
+      this.emit('order:triggered', order);
+
+      const book = this.getOrCreateBook(pair);
+      const trades = this._matchOrder(order);
+
+      if (order.remainingQty > 0) {
+        if (order.side === 'buy') {
+          book.addBid(order);
+        } else {
+          book.addAsk(order);
+        }
+        this.emit('orderbook:update', pair, book.getDepth());
+      }
+    });
+  }
+
+  cancelOrder(orderId) {
+    const order = this.allOrders[orderId];
+    if (!order) return null;
+    if (order.status === 'filled' || order.status === 'cancelled') return null;
+
+    // Remove from stop orders if pending
+    if (order.status === 'pending' && this.stopOrders[order.pair]) {
+      this.stopOrders[order.pair] = this.stopOrders[order.pair].filter(o => o.id !== orderId);
+    }
+
+    const book = this.getOrCreateBook(order.pair);
+    book.removeOrder(orderId);
+
+    order.status = 'cancelled';
+    this.emit('order:updated', order);
+    this.emit('orderbook:update', order.pair, book.getDepth());
+    return order;
+  }
+
+  getOrderBook(pair) {
+    return this.getOrCreateBook(pair).getDepth();
+  }
+
+  getOrder(orderId) {
+    return this.allOrders[orderId] || null;
+  }
+
+  getUserOrders(userId, pair = null) {
+    return Object.values(this.allOrders).filter(o => {
+      if (o.userId !== userId) return false;
+      if (pair && o.pair !== pair) return false;
+      return true;
+    });
+  }
+
+  getUserOpenOrders(userId) {
+    return Object.values(this.allOrders).filter(
+      o => o.userId === userId && (o.status === 'open' || o.status === 'partially_filled' || o.status === 'pending')
+    );
+  }
+
+  getStopOrders(pair) {
+    return (this.stopOrders[pair] || []).filter(o => o.status === 'pending');
+  }
+
+  // Get fee rates
+  static getFeeRates() {
+    return { maker: MAKER_FEE, taker: TAKER_FEE };
+  }
+}
+
+module.exports = MatchingEngine;
+
+
+--- src/services/PriceFeed.js ---
+// Real-Time Price Feed — Binance Public API
+// Fetches live crypto prices for all trading pairs
+
+const { TRADING_PAIRS, currentPrices } = require('../data/assets');
+
+class PriceFeed {
+  constructor() {
+    this.interval = null;
+    this.pollMs = 5000; // 5 second polling
+    this.binanceSymbols = this._buildSymbolMap();
+    this.lastFetch = 0;
+    this.isRunning = false;
+  }
+
+  _buildSymbolMap() {
+    // Map our symbols to Binance format: BTC/USDT -> BTCUSDT
+    const map = {};
+    TRADING_PAIRS.forEach(pair => {
+      const binanceSym = pair.base + pair.quote; // e.g. BTCUSDT
+      map[pair.symbol] = binanceSym;
+    });
+    return map;
+  }
+
+  async start() {
+    if (this.isRunning) return;
+    this.isRunning = true;
+
+    console.log('📡 Starting real-time price feed from Binance...');
+
+    // Fetch immediately
+    await this._fetchPrices();
+
+    // Then poll periodically
+    this.interval = setInterval(async () => {
+      await this._fetchPrices();
+    }, this.pollMs);
+  }
+
+  stop() {
+    if (this.interval) {
+      clearInterval(this.interval);
+      this.interval = null;
+    }
+    this.isRunning = false;
+  }
+
+  async _fetchPrices() {
+    try {
+      // Binance public API — no key required
+      // Fetch all ticker prices in one call
+      const response = await fetch('https://api.binance.com/api/v3/ticker/price');
+
+      if (!response.ok) {
+        console.warn(`⚠️ Binance API error: ${response.status}`);
+        return;
+      }
+
+      const tickers = await response.json();
+
+      // Build lookup map
+      const priceMap = {};
+      tickers.forEach(t => {
+        priceMap[t.symbol] = parseFloat(t.price);
+      });
+
+      // Update our prices
+      let updated = 0;
+      TRADING_PAIRS.forEach(pair => {
+        const binanceSym = this.binanceSymbols[pair.symbol];
+        if (priceMap[binanceSym]) {
+          currentPrices[pair.symbol] = priceMap[binanceSym];
+          updated++;
+        }
+      });
+
+      this.lastFetch = Date.now();
+
+      if (updated > 0) {
+        // Only log occasionally to avoid spam
+        if (Math.random() < 0.1) {
+          console.log(`📡 Prices updated: ${updated} pairs (BTC: $${currentPrices['BTC/USDT']?.toLocaleString()})`);
+        }
+      }
+    } catch (err) {
+      console.warn('⚠️ Price feed error:', err.message);
+      // Don't crash — prices will fall back to last known or seed values
+    }
+  }
+
+  // Get current price for a pair
+  getPrice(pairSymbol) {
+    return currentPrices[pairSymbol] || null;
+  }
+
+  // Get all prices
+  getAllPrices() {
+    return { ...currentPrices };
+  }
+}
+
+module.exports = PriceFeed;
+
+
+--- public/index.html ---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexTrade DEX — Decentralized Exchange</title>
+  <meta name="description" content="Trade crypto assets in real-time on NexTrade, a decentralized exchange with live order books, charts, and instant order matching.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <!-- ===== LOGIN OVERLAY ===== -->
+  <div id="login-overlay" class="login-overlay">
+    <div class="login-backdrop"></div>
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="logo-icon">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+            <path d="M24 4L42 14V34L24 44L6 34V14L24 4Z" stroke="url(#logoGrad)" stroke-width="2" fill="none"/>
+            <path d="M24 12L34 18V30L24 36L14 30V18L24 12Z" fill="url(#logoGrad)" opacity="0.3"/>
+            <path d="M24 18L30 21.5V28.5L24 32L18 28.5V21.5L24 18Z" fill="url(#logoGrad)"/>
+            <defs><linearGradient id="logoGrad" x1="6" y1="4" x2="42" y2="44"><stop stop-color="#00F0FF"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient></defs>
+          </svg>
+        </div>
+        <h1>NexTrade <span class="tag">DEX</span></h1>
+        <p class="login-subtitle">Decentralized Exchange</p>
+      </div>
+      <form id="login-form" autocomplete="off">
+        <div class="input-group">
+          <label for="user-id-input">Enter Your Trading ID</label>
+          <input type="text" id="user-id-input" placeholder="e.g. 12345 or trader-01" required autofocus>
+          <span class="input-hint">Any alphanumeric ID — a new account is created automatically</span>
+        </div>
+        <button type="submit" class="btn-primary" id="login-btn">
+          <span>Enter Exchange</span>
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 10H16M16 10L11 5M16 10L11 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </form>
+      <div class="login-features">
+        <div class="feature"><span class="feat-icon">⚡</span> Instant Matching</div>
+        <div class="feature"><span class="feat-icon">📊</span> Real-time Charts</div>
+        <div class="feature"><span class="feat-icon">🔒</span> Stop-Limit Orders</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MAIN APP ===== -->
+  <div id="app" class="app hidden">
+    <!-- HEADER -->
+    <header class="header" id="header">
+      <div class="header-left">
+        <div class="header-logo">
+          <svg width="28" height="28" viewBox="0 0 48 48" fill="none">
+            <path d="M24 4L42 14V34L24 44L6 34V14L24 4Z" stroke="url(#logoGrad2)" stroke-width="2.5" fill="none"/>
+            <path d="M24 18L30 21.5V28.5L24 32L18 28.5V21.5L24 18Z" fill="url(#logoGrad2)"/>
+            <defs><linearGradient id="logoGrad2" x1="6" y1="4" x2="42" y2="44"><stop stop-color="#00F0FF"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient></defs>
+          </svg>
+          <span class="header-title">NexTrade</span>
+        </div>
+        <!-- Nav tabs -->
+        <nav class="header-nav">
+          <button class="nav-tab active" data-page="trade" id="nav-trade">Trade</button>
+          <button class="nav-tab" data-page="markets" id="nav-markets">Markets</button>
+          <button class="nav-tab" data-page="leaderboard" id="nav-leaderboard">Leaderboard</button>
+        </nav>
+        <!-- Pair selector -->
+        <div class="pair-selector" id="pair-selector">
+          <button class="pair-selector-btn" id="pair-selector-btn">
+            <span id="current-pair-icon">₿</span>
+            <span id="current-pair-name">BTC/USDT</span>
+            <span id="current-pair-price" class="pair-price">$0.00</span>
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 5L7 9L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </button>
+          <div class="pair-dropdown" id="pair-dropdown"></div>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="price-ticker" id="price-ticker"></div>
+        <div class="user-info">
+          <span class="user-badge" id="user-badge">ID</span>
+          <span class="user-balance" id="header-usdt-balance">$0.00</span>
+          <button class="btn-icon" id="alert-btn" title="Price Alerts">🔔</button>
+          <button class="btn-icon" id="portfolio-toggle-btn" title="Portfolio">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M17 9V7C17 5.89543 16.1046 5 15 5H5C3.89543 5 3 5.89543 3 7V13C3 14.1046 3.89543 15 5 15H15C16.1046 15 17 14.1046 17 13V11M17 9H13C11.8954 9 11 9.89543 11 11C11 12.1046 11.8954 13 13 13H17M17 9C17 9 17 9 17 9ZM14 11H14.01" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </button>
+          <button class="btn-icon btn-logout" id="logout-btn" title="Logout">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M7 17H4C3.44772 17 3 16.5523 3 16V4C3 3.44772 3.44772 3 4 3H7M13 14L17 10M17 10L13 6M17 10H7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 24h STATS BAR -->
+    <div class="stats-bar" id="stats-bar">
+      <div class="stat-item">
+        <span class="stat-label">24h Change</span>
+        <span class="stat-value" id="stat-change">0.00%</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">24h High</span>
+        <span class="stat-value" id="stat-high">—</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">24h Low</span>
+        <span class="stat-value" id="stat-low">—</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">24h Volume</span>
+        <span class="stat-value" id="stat-volume">—</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Trades</span>
+        <span class="stat-value" id="stat-trades">0</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Maker Fee</span>
+        <span class="stat-value fee-val">0.1%</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Taker Fee</span>
+        <span class="stat-value fee-val">0.15%</span>
+      </div>
+    </div>
+
+    <!-- ===== TRADE PAGE ===== -->
+    <main class="trading-layout page-trade" id="page-trade">
+      <div class="main-column">
+        <section class="panel chart-panel" id="chart-panel">
+          <div class="panel-header">
+            <h2>Price Chart</h2>
+            <div class="chart-controls">
+              <div class="chart-timeframes">
+                <button class="tf-btn active" data-tf="60000">1m</button>
+                <button class="tf-btn" data-tf="300000">5m</button>
+                <button class="tf-btn" data-tf="900000">15m</button>
+              </div>
+              <button class="tf-btn" id="toggle-depth-btn" title="Depth Chart">Depth</button>
+            </div>
+          </div>
+          <div id="chart-container" class="chart-container"></div>
+          <div id="depth-container" class="chart-container hidden"></div>
+        </section>
+        <section class="panel trades-panel">
+          <div class="panel-header">
+            <h2>Recent Trades</h2>
+          </div>
+          <div class="trades-header-row">
+            <span>Price</span><span>Amount</span><span>Time</span>
+          </div>
+          <div id="trades-list" class="trades-list"></div>
+        </section>
+      </div>
+      <div class="orderbook-column">
+        <section class="panel orderbook-panel">
+          <div class="panel-header"><h2>Order Book</h2></div>
+          <div class="orderbook-header-row">
+            <span>Price (USDT)</span><span>Amount</span><span>Total</span>
+          </div>
+          <div id="asks-list" class="asks-list"></div>
+          <div class="orderbook-spread" id="orderbook-spread">
+            <span id="spread-price">—</span>
+            <span class="spread-label">Spread</span>
+          </div>
+          <div id="bids-list" class="bids-list"></div>
+        </section>
+      </div>
+      <div class="order-column">
+        <section class="panel order-form-panel">
+          <div class="panel-header"><h2>Place Order</h2></div>
+          <div class="order-type-tabs">
+            <button class="type-tab active" data-type="limit" id="tab-limit">Limit</button>
+            <button class="type-tab" data-type="market" id="tab-market">Market</button>
+            <button class="type-tab" data-type="stop-limit" id="tab-stop">Stop</button>
+          </div>
+          <div class="order-side-tabs">
+            <button class="side-tab buy active" data-side="buy" id="tab-buy">Buy</button>
+            <button class="side-tab sell" data-side="sell" id="tab-sell">Sell</button>
+          </div>
+          <form id="order-form" autocomplete="off">
+            <div class="form-group" id="stop-price-group" style="display:none">
+              <label for="order-stop-price">Stop Price (USDT)</label>
+              <input type="number" id="order-stop-price" step="any" placeholder="Trigger price">
+            </div>
+            <div class="form-group" id="price-group">
+              <label for="order-price">Price (USDT)</label>
+              <div class="input-with-btns">
+                <button type="button" class="input-btn" id="price-minus">−</button>
+                <input type="number" id="order-price" step="any" placeholder="0.00" required>
+                <button type="button" class="input-btn" id="price-plus">+</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="order-quantity">Amount <span id="order-qty-asset">BTC</span></label>
+              <input type="number" id="order-quantity" step="any" placeholder="0.00" required>
+            </div>
+            <div class="order-pct-btns">
+              <button type="button" class="pct-btn" data-pct="25">25%</button>
+              <button type="button" class="pct-btn" data-pct="50">50%</button>
+              <button type="button" class="pct-btn" data-pct="75">75%</button>
+              <button type="button" class="pct-btn" data-pct="100">100%</button>
+            </div>
+            <div class="order-total">
+              <span>Total</span>
+              <span id="order-total-value">0.00 USDT</span>
+            </div>
+            <div class="order-total">
+              <span>Est. Fee</span>
+              <span id="order-fee-value">0.00 USDT</span>
+            </div>
+            <div class="order-avail">
+              <span>Available</span>
+              <span id="order-available">0.00</span>
+            </div>
+            <button type="submit" class="btn-order buy" id="submit-order-btn">Buy BTC</button>
+          </form>
+        </section>
+        <section class="panel open-orders-panel">
+          <div class="panel-header">
+            <h2>Open Orders <span class="badge" id="open-orders-count">0</span></h2>
+          </div>
+          <div id="open-orders-list" class="open-orders-list">
+            <div class="empty-state">No open orders</div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ===== MARKETS PAGE ===== -->
+    <div class="page-markets hidden" id="page-markets">
+      <div class="markets-header">
+        <h1>Market Overview</h1>
+        <p>All trading pairs — live prices from Binance</p>
+      </div>
+      <div class="markets-grid" id="markets-grid"></div>
+    </div>
+
+    <!-- ===== LEADERBOARD PAGE ===== -->
+    <div class="page-leaderboard hidden" id="page-leaderboard">
+      <div class="leaderboard-header">
+        <h1>🏆 Top Traders</h1>
+        <p>Ranked by 24h trading volume</p>
+      </div>
+      <div class="leaderboard-table" id="leaderboard-table"></div>
+    </div>
+
+    <!-- PORTFOLIO SIDEBAR -->
+    <div class="portfolio-overlay hidden" id="portfolio-overlay">
+      <div class="portfolio-sidebar" id="portfolio-sidebar">
+        <div class="portfolio-header">
+          <h2>Portfolio</h2>
+          <button class="btn-icon" id="portfolio-close-btn">&times;</button>
+        </div>
+        <div class="portfolio-total">
+          <span class="portfolio-label">Total Value</span>
+          <span class="portfolio-value" id="portfolio-total-value">$0.00</span>
+        </div>
+        <div class="portfolio-tabs">
+          <button class="ptab active" data-tab="balances">Balances</button>
+          <button class="ptab" data-tab="history">History</button>
+          <button class="ptab" data-tab="allorders">All Orders</button>
+        </div>
+        <div class="portfolio-section" id="ptab-balances">
+          <div id="portfolio-balances" class="portfolio-balances"></div>
+        </div>
+        <div class="portfolio-section hidden" id="ptab-history">
+          <div id="portfolio-trades" class="portfolio-trades"></div>
+        </div>
+        <div class="portfolio-section hidden" id="ptab-allorders">
+          <div class="order-filters">
+            <select id="order-status-filter">
+              <option value="">All Statuses</option>
+              <option value="open">Open</option>
+              <option value="filled">Filled</option>
+              <option value="partially_filled">Partial</option>
+              <option value="cancelled">Cancelled</option>
+              <option value="pending">Pending (Stop)</option>
+            </select>
+          </div>
+          <div id="portfolio-all-orders" class="portfolio-trades"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALERTS MODAL -->
+    <div class="modal-overlay hidden" id="alerts-modal">
+      <div class="modal">
+        <div class="modal-header">
+          <h2>🔔 Price Alerts</h2>
+          <button class="btn-icon" id="alerts-close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+          <form id="alert-form" class="alert-form">
+            <select id="alert-pair"></select>
+            <input type="number" id="alert-price" placeholder="Target price" step="any" required>
+            <select id="alert-direction">
+              <option value="above">Price Goes Above</option>
+              <option value="below">Price Goes Below</option>
+            </select>
+            <button type="submit" class="btn-primary btn-sm">Set Alert</button>
+          </form>
+          <div id="alerts-list" class="alerts-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOAST CONTAINER -->
+    <div id="toast-container" class="toast-container"></div>
+  </div>
+
+  <script src="https://unpkg.com/lightweight-charts@4.1.1/dist/lightweight-charts.standalone.production.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
+

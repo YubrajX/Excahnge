@@ -1,0 +1,2278 @@
+{
+  "nodes": [
+    {
+      "id": "server_js",
+      "label": "server.js",
+      "file_type": "code",
+      "source_file": "server.js",
+      "source_location": "L1"
+    },
+    {
+      "id": "exchange_server_getusersockets",
+      "label": "getUserSockets()",
+      "file_type": "code",
+      "source_file": "server.js",
+      "source_location": "L116"
+    },
+    {
+      "id": "exchange_server_checkpricealerts",
+      "label": "checkPriceAlerts()",
+      "file_type": "code",
+      "source_file": "server.js",
+      "source_location": "L430"
+    },
+    {
+      "id": "exchange_server_startserver",
+      "label": "startServer()",
+      "file_type": "code",
+      "source_file": "server.js",
+      "source_location": "L481"
+    },
+    {
+      "id": "public_js_app_js",
+      "label": "app.js",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L1"
+    },
+    {
+      "id": "js_app",
+      "label": "$()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L26"
+    },
+    {
+      "id": "js_app_initsocket",
+      "label": "initSocket()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L61"
+    },
+    {
+      "id": "js_app_showtradematchbanner",
+      "label": "showTradeMatchBanner()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L197"
+    },
+    {
+      "id": "js_app_subscribetopair",
+      "label": "subscribeToPair()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L214"
+    },
+    {
+      "id": "js_app_loadpairs",
+      "label": "loadPairs()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L236"
+    },
+    {
+      "id": "js_app_buildpairdropdown",
+      "label": "buildPairDropdown()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L254"
+    },
+    {
+      "id": "js_app_updatepairdropdownprices",
+      "label": "updatePairDropdownPrices()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L284"
+    },
+    {
+      "id": "js_app_updatepairprice",
+      "label": "updatePairPrice()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L305"
+    },
+    {
+      "id": "js_app_updatestatsbar",
+      "label": "updateStatsBar()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L311"
+    },
+    {
+      "id": "js_app_updatetickerbar",
+      "label": "updateTickerBar()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L324"
+    },
+    {
+      "id": "js_app_initchart",
+      "label": "initChart()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L334"
+    },
+    {
+      "id": "js_app_initdepthchart",
+      "label": "initDepthChart()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L355"
+    },
+    {
+      "id": "js_app_updatedepthchart",
+      "label": "updateDepthChart()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L373"
+    },
+    {
+      "id": "js_app_renderorderbook",
+      "label": "renderOrderBook()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L405"
+    },
+    {
+      "id": "js_app_addtraderow",
+      "label": "addTradeRow()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L451"
+    },
+    {
+      "id": "js_app_updateorderbutton",
+      "label": "updateOrderButton()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L502"
+    },
+    {
+      "id": "js_app_updateavailable",
+      "label": "updateAvailable()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L509"
+    },
+    {
+      "id": "js_app_updateordertotal",
+      "label": "updateOrderTotal()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L558"
+    },
+    {
+      "id": "js_app_updateopenorders",
+      "label": "updateOpenOrders()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L633"
+    },
+    {
+      "id": "js_app_updatebalancedisplay",
+      "label": "updateBalanceDisplay()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L686"
+    },
+    {
+      "id": "js_app_fetchportfolio",
+      "label": "fetchPortfolio()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L716"
+    },
+    {
+      "id": "js_app_loadallorders",
+      "label": "loadAllOrders()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L769"
+    },
+    {
+      "id": "js_app_updatemarketspage",
+      "label": "updateMarketsPage()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L813"
+    },
+    {
+      "id": "js_app_loadleaderboard",
+      "label": "loadLeaderboard()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L858"
+    },
+    {
+      "id": "js_app_populatealertpairs",
+      "label": "populateAlertPairs()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L896"
+    },
+    {
+      "id": "js_app_loadalerts",
+      "label": "loadAlerts()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L918"
+    },
+    {
+      "id": "js_app_showtoast",
+      "label": "showToast()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L955"
+    },
+    {
+      "id": "js_app_formatnum",
+      "label": "formatNum()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L975"
+    },
+    {
+      "id": "js_app_formatcompact",
+      "label": "formatCompact()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L982"
+    },
+    {
+      "id": "src_simulation_pricesimulator_js",
+      "label": "PriceSimulator.js",
+      "file_type": "code",
+      "source_file": "src/simulation/PriceSimulator.js",
+      "source_location": "L1"
+    },
+    {
+      "id": "simulation_pricesimulator_pricesimulator",
+      "label": "PriceSimulator",
+      "file_type": "code",
+      "source_file": "src/simulation/PriceSimulator.js",
+      "source_location": "L6"
+    },
+    {
+      "id": "simulation_pricesimulator_pricesimulator_constructor",
+      "label": ".constructor()",
+      "file_type": "code",
+      "source_file": "src/simulation/PriceSimulator.js",
+      "source_location": "L7"
+    },
+    {
+      "id": "simulation_pricesimulator_pricesimulator_start",
+      "label": ".start()",
+      "file_type": "code",
+      "source_file": "src/simulation/PriceSimulator.js",
+      "source_location": "L26"
+    },
+    {
+      "id": "simulation_pricesimulator_pricesimulator_stop",
+      "label": ".stop()",
+      "file_type": "code",
+      "source_file": "src/simulation/PriceSimulator.js",
+      "source_location": "L42"
+    },
+    {
+      "id": "simulation_pricesimulator_pricesimulator_seedorderbooks",
+      "label": "._seedOrderBooks()",
+      "file_type": "code",
+      "source_file": "src/simulation/PriceSimulator.js",
+      "source_location": "L47"
+    },
+    {
+      "id": "simulation_pricesimulator_pricesimulator_tick",
+      "label": "._tick()",
+      "file_type": "code",
+      "source_file": "src/simulation/PriceSimulator.js",
+      "source_location": "L82"
+    },
+    {
+      "id": "src_models_order_js",
+      "label": "Order.js",
+      "file_type": "code",
+      "source_file": "src/models/Order.js",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_models_user_js",
+      "label": "User.js",
+      "file_type": "code",
+      "source_file": "src/models/User.js",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_models_trade_js",
+      "label": "Trade.js",
+      "file_type": "code",
+      "source_file": "src/models/Trade.js",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_models_alert_js",
+      "label": "Alert.js",
+      "file_type": "code",
+      "source_file": "src/models/Alert.js",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_db_connection_js",
+      "label": "connection.js",
+      "file_type": "code",
+      "source_file": "src/db/connection.js",
+      "source_location": "L1"
+    },
+    {
+      "id": "db_connection_connectdb",
+      "label": "connectDB()",
+      "file_type": "code",
+      "source_file": "src/db/connection.js",
+      "source_location": "L7"
+    },
+    {
+      "id": "db_connection_isdbconnected",
+      "label": "isDBConnected()",
+      "file_type": "code",
+      "source_file": "src/db/connection.js",
+      "source_location": "L43"
+    },
+    {
+      "id": "db_connection_getconnection",
+      "label": "getConnection()",
+      "file_type": "code",
+      "source_file": "src/db/connection.js",
+      "source_location": "L47"
+    },
+    {
+      "id": "src_data_users_js",
+      "label": "users.js",
+      "file_type": "code",
+      "source_file": "src/data/users.js",
+      "source_location": "L1"
+    },
+    {
+      "id": "data_users_getorcreateusersync",
+      "label": "getOrCreateUserSync()",
+      "file_type": "code",
+      "source_file": "src/data/users.js",
+      "source_location": "L13"
+    },
+    {
+      "id": "data_users_getuser",
+      "label": "getUser()",
+      "file_type": "code",
+      "source_file": "src/data/users.js",
+      "source_location": "L29"
+    },
+    {
+      "id": "data_users_userexists",
+      "label": "userExists()",
+      "file_type": "code",
+      "source_file": "src/data/users.js",
+      "source_location": "L33"
+    },
+    {
+      "id": "data_users_lockfunds",
+      "label": "lockFunds()",
+      "file_type": "code",
+      "source_file": "src/data/users.js",
+      "source_location": "L37"
+    },
+    {
+      "id": "data_users_creditfunds",
+      "label": "creditFunds()",
+      "file_type": "code",
+      "source_file": "src/data/users.js",
+      "source_location": "L46"
+    },
+    {
+      "id": "data_users_unlockfunds",
+      "label": "unlockFunds()",
+      "file_type": "code",
+      "source_file": "src/data/users.js",
+      "source_location": "L54"
+    },
+    {
+      "id": "data_users_loginuser",
+      "label": "loginUser()",
+      "file_type": "code",
+      "source_file": "src/data/users.js",
+      "source_location": "L63"
+    },
+    {
+      "id": "data_users_persistuserbalances",
+      "label": "persistUserBalances()",
+      "file_type": "code",
+      "source_file": "src/data/users.js",
+      "source_location": "L138"
+    },
+    {
+      "id": "data_users_persistalldirtyusers",
+      "label": "persistAllDirtyUsers()",
+      "file_type": "code",
+      "source_file": "src/data/users.js",
+      "source_location": "L165"
+    },
+    {
+      "id": "src_data_assets_js",
+      "label": "assets.js",
+      "file_type": "code",
+      "source_file": "src/data/assets.js",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_engine_tradehistory_js",
+      "label": "TradeHistory.js",
+      "file_type": "code",
+      "source_file": "src/engine/TradeHistory.js",
+      "source_location": "L1"
+    },
+    {
+      "id": "engine_tradehistory_tradehistory",
+      "label": "TradeHistory",
+      "file_type": "code",
+      "source_file": "src/engine/TradeHistory.js",
+      "source_location": "L3"
+    },
+    {
+      "id": "engine_tradehistory_tradehistory_constructor",
+      "label": ".constructor()",
+      "file_type": "code",
+      "source_file": "src/engine/TradeHistory.js",
+      "source_location": "L4"
+    },
+    {
+      "id": "engine_tradehistory_tradehistory_addtrade",
+      "label": ".addTrade()",
+      "file_type": "code",
+      "source_file": "src/engine/TradeHistory.js",
+      "source_location": "L9"
+    },
+    {
+      "id": "engine_tradehistory_tradehistory_getrecenttrades",
+      "label": ".getRecentTrades()",
+      "file_type": "code",
+      "source_file": "src/engine/TradeHistory.js",
+      "source_location": "L22"
+    },
+    {
+      "id": "engine_tradehistory_tradehistory_getlastprice",
+      "label": ".getLastPrice()",
+      "file_type": "code",
+      "source_file": "src/engine/TradeHistory.js",
+      "source_location": "L27"
+    },
+    {
+      "id": "engine_tradehistory_tradehistory_updatestats",
+      "label": "._updateStats()",
+      "file_type": "code",
+      "source_file": "src/engine/TradeHistory.js",
+      "source_location": "L34"
+    },
+    {
+      "id": "engine_tradehistory_tradehistory_getstats24h",
+      "label": ".getStats24h()",
+      "file_type": "code",
+      "source_file": "src/engine/TradeHistory.js",
+      "source_location": "L64"
+    },
+    {
+      "id": "engine_tradehistory_tradehistory_getallstats24h",
+      "label": ".getAllStats24h()",
+      "file_type": "code",
+      "source_file": "src/engine/TradeHistory.js",
+      "source_location": "L72"
+    },
+    {
+      "id": "engine_tradehistory_tradehistory_getcandles",
+      "label": ".getCandles()",
+      "file_type": "code",
+      "source_file": "src/engine/TradeHistory.js",
+      "source_location": "L77"
+    },
+    {
+      "id": "engine_tradehistory_tradehistory_getleaderboard",
+      "label": ".getLeaderboard()",
+      "file_type": "code",
+      "source_file": "src/engine/TradeHistory.js",
+      "source_location": "L131"
+    },
+    {
+      "id": "src_engine_orderbook_js",
+      "label": "OrderBook.js",
+      "file_type": "code",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L1"
+    },
+    {
+      "id": "engine_orderbook_orderbook",
+      "label": "OrderBook",
+      "file_type": "code",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L3"
+    },
+    {
+      "id": "engine_orderbook_orderbook_constructor",
+      "label": ".constructor()",
+      "file_type": "code",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L4"
+    },
+    {
+      "id": "engine_orderbook_orderbook_addbid",
+      "label": ".addBid()",
+      "file_type": "code",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L10"
+    },
+    {
+      "id": "engine_orderbook_orderbook_addask",
+      "label": ".addAsk()",
+      "file_type": "code",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L15"
+    },
+    {
+      "id": "engine_orderbook_orderbook_removebid",
+      "label": ".removeBid()",
+      "file_type": "code",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L20"
+    },
+    {
+      "id": "engine_orderbook_orderbook_removeask",
+      "label": ".removeAsk()",
+      "file_type": "code",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L26"
+    },
+    {
+      "id": "engine_orderbook_orderbook_removeorder",
+      "label": ".removeOrder()",
+      "file_type": "code",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L32"
+    },
+    {
+      "id": "engine_orderbook_orderbook_getbestbid",
+      "label": ".getBestBid()",
+      "file_type": "code",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L36"
+    },
+    {
+      "id": "engine_orderbook_orderbook_getbestask",
+      "label": ".getBestAsk()",
+      "file_type": "code",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L40"
+    },
+    {
+      "id": "engine_orderbook_orderbook_getspread",
+      "label": ".getSpread()",
+      "file_type": "code",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L44"
+    },
+    {
+      "id": "engine_orderbook_orderbook_getdepth",
+      "label": ".getDepth()",
+      "file_type": "code",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L51"
+    },
+    {
+      "id": "engine_orderbook_orderbook_sortedinsertindex",
+      "label": "._sortedInsertIndex()",
+      "file_type": "code",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L71"
+    },
+    {
+      "id": "src_engine_matchingengine_js",
+      "label": "MatchingEngine.js",
+      "file_type": "code",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L1"
+    },
+    {
+      "id": "engine_matchingengine_matchingengine",
+      "label": "MatchingEngine",
+      "file_type": "code",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L13"
+    },
+    {
+      "id": "engine_matchingengine_matchingengine_constructor",
+      "label": ".constructor()",
+      "file_type": "code",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L14"
+    },
+    {
+      "id": "engine_matchingengine_matchingengine_getorcreatebook",
+      "label": ".getOrCreateBook()",
+      "file_type": "code",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L22"
+    },
+    {
+      "id": "engine_matchingengine_matchingengine_placeorder",
+      "label": ".placeOrder()",
+      "file_type": "code",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L41"
+    },
+    {
+      "id": "engine_matchingengine_matchingengine_matchorder",
+      "label": "._matchOrder()",
+      "file_type": "code",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L96"
+    },
+    {
+      "id": "engine_matchingengine_matchingengine_checkstoporders",
+      "label": "._checkStopOrders()",
+      "file_type": "code",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L192"
+    },
+    {
+      "id": "engine_matchingengine_matchingengine_cancelorder",
+      "label": ".cancelOrder()",
+      "file_type": "code",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L232"
+    },
+    {
+      "id": "engine_matchingengine_matchingengine_getorderbook",
+      "label": ".getOrderBook()",
+      "file_type": "code",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L251"
+    },
+    {
+      "id": "engine_matchingengine_matchingengine_getorder",
+      "label": ".getOrder()",
+      "file_type": "code",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L255"
+    },
+    {
+      "id": "engine_matchingengine_matchingengine_getuserorders",
+      "label": ".getUserOrders()",
+      "file_type": "code",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L259"
+    },
+    {
+      "id": "engine_matchingengine_matchingengine_getuseropenorders",
+      "label": ".getUserOpenOrders()",
+      "file_type": "code",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L267"
+    },
+    {
+      "id": "engine_matchingengine_matchingengine_getstoporders",
+      "label": ".getStopOrders()",
+      "file_type": "code",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L273"
+    },
+    {
+      "id": "engine_matchingengine_matchingengine_getfeerates",
+      "label": ".getFeeRates()",
+      "file_type": "code",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L278"
+    },
+    {
+      "id": "src_services_pricefeed_js",
+      "label": "PriceFeed.js",
+      "file_type": "code",
+      "source_file": "src/services/PriceFeed.js",
+      "source_location": "L1"
+    },
+    {
+      "id": "services_pricefeed_pricefeed",
+      "label": "PriceFeed",
+      "file_type": "code",
+      "source_file": "src/services/PriceFeed.js",
+      "source_location": "L6"
+    },
+    {
+      "id": "services_pricefeed_pricefeed_constructor",
+      "label": ".constructor()",
+      "file_type": "code",
+      "source_file": "src/services/PriceFeed.js",
+      "source_location": "L7"
+    },
+    {
+      "id": "services_pricefeed_pricefeed_buildsymbolmap",
+      "label": "._buildSymbolMap()",
+      "file_type": "code",
+      "source_file": "src/services/PriceFeed.js",
+      "source_location": "L15"
+    },
+    {
+      "id": "services_pricefeed_pricefeed_start",
+      "label": ".start()",
+      "file_type": "code",
+      "source_file": "src/services/PriceFeed.js",
+      "source_location": "L25"
+    },
+    {
+      "id": "services_pricefeed_pricefeed_stop",
+      "label": ".stop()",
+      "file_type": "code",
+      "source_file": "src/services/PriceFeed.js",
+      "source_location": "L40"
+    },
+    {
+      "id": "services_pricefeed_pricefeed_fetchprices",
+      "label": "._fetchPrices()",
+      "file_type": "code",
+      "source_file": "src/services/PriceFeed.js",
+      "source_location": "L48"
+    },
+    {
+      "id": "services_pricefeed_pricefeed_getprice",
+      "label": ".getPrice()",
+      "file_type": "code",
+      "source_file": "src/services/PriceFeed.js",
+      "source_location": "L92"
+    },
+    {
+      "id": "services_pricefeed_pricefeed_getallprices",
+      "label": ".getAllPrices()",
+      "file_type": "code",
+      "source_file": "src/services/PriceFeed.js",
+      "source_location": "L97"
+    }
+  ],
+  "edges": [
+    {
+      "source": "server_js",
+      "target": "exchange_server_getusersockets",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "server.js",
+      "source_location": "L116",
+      "weight": 1.0
+    },
+    {
+      "source": "server_js",
+      "target": "exchange_server_checkpricealerts",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "server.js",
+      "source_location": "L430",
+      "weight": 1.0
+    },
+    {
+      "source": "server_js",
+      "target": "exchange_server_startserver",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "server.js",
+      "source_location": "L481",
+      "weight": 1.0
+    },
+    {
+      "source": "exchange_server_checkpricealerts",
+      "target": "exchange_server_getusersockets",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "server.js",
+      "source_location": "L446",
+      "weight": 1.0
+    },
+    {
+      "source": "public_js_app_js",
+      "target": "js_app",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L26",
+      "weight": 1.0
+    },
+    {
+      "source": "public_js_app_js",
+      "target": "js_app",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L27",
+      "weight": 1.0
+    },
+    {
+      "source": "public_js_app_js",
+      "target": "js_app_initsocket",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L61",
+      "weight": 1.0
+    },
+    {
+      "source": "public_js_app_js",
+      "target": "js_app_showtradematchbanner",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L197",
+      "weight": 1.0
+    },
+    {
+      "source": "public_js_app_js",
+      "target": "js_app_subscribetopair",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L214",
+      "weight": 1.0
+    },
+    {
+      "source": "public_js_app_js",
+      "target": "js_app_loadpairs",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L236",
+      "weight": 1.0
+    },
+    {
+      "source": "public_js_app_js",
+      "target": "js_app_buildpairdropdown",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L254",
+      "weight": 1.0
+    },
+    {
+      "source": "public_js_app_js",
+      "target": "js_app_updatepairdropdownprices",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L284",
+      "weight": 1.0
+    },
+    {
+      "source": "public_js_app_js",
+      "target": "js_app_updatepairprice",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L305",
+      "weight": 1.0
+    },
+    {
+      "source": "public_js_app_js",
+      "target": "js_app_updatestatsbar",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L311",
+      "weight": 1.0
+    },
+    {
+      "source": "public_js_app_js",
+      "target": "js_app_updatetickerbar",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L324",
+      "weight": 1.0
+    },
+    {
+      "source": "public_js_app_js",
+      "target": "js_app_initchart",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L334",
+      "weight": 1.0
+    },
+    {
+      "source": "public_js_app_js",
+      "target": "js_app_initdepthchart",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L355",
+      "weight": 1.0
+    },
+    {
+      "source": "public_js_app_js",
+      "target": "js_app_updatedepthchart",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L373",
+      "weight": 1.0
+    },
+    {
+      "source": "public_js_app_js",
+      "target": "js_app_renderorderbook",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L405",
+      "weight": 1.0
+    },
+    {
+      "source": "public_js_app_js",
+      "target": "js_app_addtraderow",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L451",
+      "weight": 1.0
+    },
+    {
+      "source": "public_js_app_js",
+      "target": "js_app_updateorderbutton",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L502",
+      "weight": 1.0
+    },
+    {
+      "source": "public_js_app_js",
+      "target": "js_app_updateavailable",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L509",
+      "weight": 1.0
+    },
+    {
+      "source": "public_js_app_js",
+      "target": "js_app_updateordertotal",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L558",
+      "weight": 1.0
+    },
+    {
+      "source": "public_js_app_js",
+      "target": "js_app_updateopenorders",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L633",
+      "weight": 1.0
+    },
+    {
+      "source": "public_js_app_js",
+      "target": "js_app_updatebalancedisplay",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L686",
+      "weight": 1.0
+    },
+    {
+      "source": "public_js_app_js",
+      "target": "js_app_fetchportfolio",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L716",
+      "weight": 1.0
+    },
+    {
+      "source": "public_js_app_js",
+      "target": "js_app_loadallorders",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L769",
+      "weight": 1.0
+    },
+    {
+      "source": "public_js_app_js",
+      "target": "js_app_updatemarketspage",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L813",
+      "weight": 1.0
+    },
+    {
+      "source": "public_js_app_js",
+      "target": "js_app_loadleaderboard",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L858",
+      "weight": 1.0
+    },
+    {
+      "source": "public_js_app_js",
+      "target": "js_app_populatealertpairs",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L896",
+      "weight": 1.0
+    },
+    {
+      "source": "public_js_app_js",
+      "target": "js_app_loadalerts",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L918",
+      "weight": 1.0
+    },
+    {
+      "source": "public_js_app_js",
+      "target": "js_app_showtoast",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L955",
+      "weight": 1.0
+    },
+    {
+      "source": "public_js_app_js",
+      "target": "js_app_formatnum",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L975",
+      "weight": 1.0
+    },
+    {
+      "source": "public_js_app_js",
+      "target": "js_app_formatcompact",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L982",
+      "weight": 1.0
+    },
+    {
+      "source": "js_app_showtradematchbanner",
+      "target": "js_app_showtoast",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L205",
+      "weight": 1.0
+    },
+    {
+      "source": "js_app_showtradematchbanner",
+      "target": "js_app_formatnum",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L209",
+      "weight": 1.0
+    },
+    {
+      "source": "js_app_subscribetopair",
+      "target": "js_app",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L222",
+      "weight": 1.0
+    },
+    {
+      "source": "js_app_subscribetopair",
+      "target": "js_app_updateorderbutton",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L230",
+      "weight": 1.0
+    },
+    {
+      "source": "js_app_subscribetopair",
+      "target": "js_app_updateavailable",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L231",
+      "weight": 1.0
+    },
+    {
+      "source": "js_app_subscribetopair",
+      "target": "js_app_initchart",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L232",
+      "weight": 1.0
+    },
+    {
+      "source": "js_app_loadpairs",
+      "target": "js_app_buildpairdropdown",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L244",
+      "weight": 1.0
+    },
+    {
+      "source": "js_app_loadpairs",
+      "target": "js_app_updatetickerbar",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L245",
+      "weight": 1.0
+    },
+    {
+      "source": "js_app_loadpairs",
+      "target": "js_app_populatealertpairs",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L246",
+      "weight": 1.0
+    },
+    {
+      "source": "js_app_loadpairs",
+      "target": "js_app_updatepairprice",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L248",
+      "weight": 1.0
+    },
+    {
+      "source": "js_app_loadpairs",
+      "target": "js_app",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L249",
+      "weight": 1.0
+    },
+    {
+      "source": "js_app_buildpairdropdown",
+      "target": "js_app",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L255",
+      "weight": 1.0
+    },
+    {
+      "source": "js_app_updatepairprice",
+      "target": "js_app",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L306",
+      "weight": 1.0
+    },
+    {
+      "source": "js_app_updatepairprice",
+      "target": "js_app_formatnum",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L306",
+      "weight": 1.0
+    },
+    {
+      "source": "js_app_updatestatsbar",
+      "target": "js_app",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L314",
+      "weight": 1.0
+    },
+    {
+      "source": "js_app_updatestatsbar",
+      "target": "js_app_formatnum",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L317",
+      "weight": 1.0
+    },
+    {
+      "source": "js_app_updatestatsbar",
+      "target": "js_app_formatcompact",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L319",
+      "weight": 1.0
+    },
+    {
+      "source": "js_app_updatetickerbar",
+      "target": "js_app",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L325",
+      "weight": 1.0
+    },
+    {
+      "source": "js_app_initchart",
+      "target": "js_app",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L335",
+      "weight": 1.0
+    },
+    {
+      "source": "js_app_initdepthchart",
+      "target": "js_app",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L356",
+      "weight": 1.0
+    },
+    {
+      "source": "js_app_renderorderbook",
+      "target": "js_app",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L406",
+      "weight": 1.0
+    },
+    {
+      "source": "js_app_renderorderbook",
+      "target": "js_app_updatedepthchart",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L439",
+      "weight": 1.0
+    },
+    {
+      "source": "js_app_addtraderow",
+      "target": "js_app",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L452",
+      "weight": 1.0
+    },
+    {
+      "source": "js_app_addtraderow",
+      "target": "js_app_formatnum",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L458",
+      "weight": 1.0
+    },
+    {
+      "source": "js_app_updateorderbutton",
+      "target": "js_app",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L503",
+      "weight": 1.0
+    },
+    {
+      "source": "js_app_updateavailable",
+      "target": "js_app",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L512",
+      "weight": 1.0
+    },
+    {
+      "source": "js_app_updateavailable",
+      "target": "js_app_formatnum",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L512",
+      "weight": 1.0
+    },
+    {
+      "source": "js_app_updateordertotal",
+      "target": "js_app",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L559",
+      "weight": 1.0
+    },
+    {
+      "source": "js_app_updateordertotal",
+      "target": "js_app_formatnum",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L563",
+      "weight": 1.0
+    },
+    {
+      "source": "js_app_updateopenorders",
+      "target": "js_app_updatebalancedisplay",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L638",
+      "weight": 1.0
+    },
+    {
+      "source": "js_app_updateopenorders",
+      "target": "js_app_updateavailable",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L639",
+      "weight": 1.0
+    },
+    {
+      "source": "js_app_updateopenorders",
+      "target": "js_app",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L641",
+      "weight": 1.0
+    },
+    {
+      "source": "js_app_updatebalancedisplay",
+      "target": "js_app",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L688",
+      "weight": 1.0
+    },
+    {
+      "source": "js_app_updatebalancedisplay",
+      "target": "js_app_formatnum",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L688",
+      "weight": 1.0
+    },
+    {
+      "source": "js_app_fetchportfolio",
+      "target": "js_app_updatebalancedisplay",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L721",
+      "weight": 1.0
+    },
+    {
+      "source": "js_app_fetchportfolio",
+      "target": "js_app_updateavailable",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L722",
+      "weight": 1.0
+    },
+    {
+      "source": "js_app_fetchportfolio",
+      "target": "js_app",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L725",
+      "weight": 1.0
+    },
+    {
+      "source": "js_app_fetchportfolio",
+      "target": "js_app_formatnum",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L725",
+      "weight": 1.0
+    },
+    {
+      "source": "js_app_loadallorders",
+      "target": "js_app",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L770",
+      "weight": 1.0
+    },
+    {
+      "source": "js_app_updatemarketspage",
+      "target": "js_app",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L814",
+      "weight": 1.0
+    },
+    {
+      "source": "js_app_loadleaderboard",
+      "target": "js_app",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L862",
+      "weight": 1.0
+    },
+    {
+      "source": "js_app_populatealertpairs",
+      "target": "js_app",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L897",
+      "weight": 1.0
+    },
+    {
+      "source": "js_app_loadalerts",
+      "target": "js_app",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L922",
+      "weight": 1.0
+    },
+    {
+      "source": "js_app_showtoast",
+      "target": "js_app",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L956",
+      "weight": 1.0
+    },
+    {
+      "source": "src_simulation_pricesimulator_js",
+      "target": "simulation_pricesimulator_pricesimulator",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/simulation/PriceSimulator.js",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "simulation_pricesimulator_pricesimulator",
+      "target": "simulation_pricesimulator_pricesimulator_constructor",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/simulation/PriceSimulator.js",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "simulation_pricesimulator_pricesimulator",
+      "target": "simulation_pricesimulator_pricesimulator_start",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/simulation/PriceSimulator.js",
+      "source_location": "L26",
+      "weight": 1.0
+    },
+    {
+      "source": "simulation_pricesimulator_pricesimulator",
+      "target": "simulation_pricesimulator_pricesimulator_stop",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/simulation/PriceSimulator.js",
+      "source_location": "L42",
+      "weight": 1.0
+    },
+    {
+      "source": "simulation_pricesimulator_pricesimulator",
+      "target": "simulation_pricesimulator_pricesimulator_seedorderbooks",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/simulation/PriceSimulator.js",
+      "source_location": "L47",
+      "weight": 1.0
+    },
+    {
+      "source": "simulation_pricesimulator_pricesimulator",
+      "target": "simulation_pricesimulator_pricesimulator_tick",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/simulation/PriceSimulator.js",
+      "source_location": "L82",
+      "weight": 1.0
+    },
+    {
+      "source": "src_db_connection_js",
+      "target": "db_connection_connectdb",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/db/connection.js",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "src_db_connection_js",
+      "target": "db_connection_isdbconnected",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/db/connection.js",
+      "source_location": "L43",
+      "weight": 1.0
+    },
+    {
+      "source": "src_db_connection_js",
+      "target": "db_connection_getconnection",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/db/connection.js",
+      "source_location": "L47",
+      "weight": 1.0
+    },
+    {
+      "source": "src_data_users_js",
+      "target": "data_users_getorcreateusersync",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/data/users.js",
+      "source_location": "L13",
+      "weight": 1.0
+    },
+    {
+      "source": "src_data_users_js",
+      "target": "data_users_getuser",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/data/users.js",
+      "source_location": "L29",
+      "weight": 1.0
+    },
+    {
+      "source": "src_data_users_js",
+      "target": "data_users_userexists",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/data/users.js",
+      "source_location": "L33",
+      "weight": 1.0
+    },
+    {
+      "source": "src_data_users_js",
+      "target": "data_users_lockfunds",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/data/users.js",
+      "source_location": "L37",
+      "weight": 1.0
+    },
+    {
+      "source": "src_data_users_js",
+      "target": "data_users_creditfunds",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/data/users.js",
+      "source_location": "L46",
+      "weight": 1.0
+    },
+    {
+      "source": "src_data_users_js",
+      "target": "data_users_unlockfunds",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/data/users.js",
+      "source_location": "L54",
+      "weight": 1.0
+    },
+    {
+      "source": "src_data_users_js",
+      "target": "data_users_loginuser",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/data/users.js",
+      "source_location": "L63",
+      "weight": 1.0
+    },
+    {
+      "source": "src_data_users_js",
+      "target": "data_users_persistuserbalances",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/data/users.js",
+      "source_location": "L138",
+      "weight": 1.0
+    },
+    {
+      "source": "src_data_users_js",
+      "target": "data_users_persistalldirtyusers",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/data/users.js",
+      "source_location": "L165",
+      "weight": 1.0
+    },
+    {
+      "source": "data_users_unlockfunds",
+      "target": "data_users_creditfunds",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/data/users.js",
+      "source_location": "L55",
+      "weight": 1.0
+    },
+    {
+      "source": "data_users_loginuser",
+      "target": "data_users_getorcreateusersync",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/data/users.js",
+      "source_location": "L75",
+      "weight": 1.0
+    },
+    {
+      "source": "src_engine_tradehistory_js",
+      "target": "engine_tradehistory_tradehistory",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/TradeHistory.js",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_tradehistory_tradehistory",
+      "target": "engine_tradehistory_tradehistory_constructor",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/TradeHistory.js",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_tradehistory_tradehistory",
+      "target": "engine_tradehistory_tradehistory_addtrade",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/TradeHistory.js",
+      "source_location": "L9",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_tradehistory_tradehistory",
+      "target": "engine_tradehistory_tradehistory_getrecenttrades",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/TradeHistory.js",
+      "source_location": "L22",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_tradehistory_tradehistory",
+      "target": "engine_tradehistory_tradehistory_getlastprice",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/TradeHistory.js",
+      "source_location": "L27",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_tradehistory_tradehistory",
+      "target": "engine_tradehistory_tradehistory_updatestats",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/TradeHistory.js",
+      "source_location": "L34",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_tradehistory_tradehistory",
+      "target": "engine_tradehistory_tradehistory_getstats24h",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/TradeHistory.js",
+      "source_location": "L64",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_tradehistory_tradehistory",
+      "target": "engine_tradehistory_tradehistory_getallstats24h",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/TradeHistory.js",
+      "source_location": "L72",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_tradehistory_tradehistory",
+      "target": "engine_tradehistory_tradehistory_getcandles",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/TradeHistory.js",
+      "source_location": "L77",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_tradehistory_tradehistory",
+      "target": "engine_tradehistory_tradehistory_getleaderboard",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/TradeHistory.js",
+      "source_location": "L131",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_tradehistory_tradehistory_addtrade",
+      "target": "engine_tradehistory_tradehistory_updatestats",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/TradeHistory.js",
+      "source_location": "L19",
+      "weight": 1.0
+    },
+    {
+      "source": "src_engine_orderbook_js",
+      "target": "engine_orderbook_orderbook",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_orderbook_orderbook",
+      "target": "engine_orderbook_orderbook_constructor",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_orderbook_orderbook",
+      "target": "engine_orderbook_orderbook_addbid",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L10",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_orderbook_orderbook",
+      "target": "engine_orderbook_orderbook_addask",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L15",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_orderbook_orderbook",
+      "target": "engine_orderbook_orderbook_removebid",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L20",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_orderbook_orderbook",
+      "target": "engine_orderbook_orderbook_removeask",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L26",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_orderbook_orderbook",
+      "target": "engine_orderbook_orderbook_removeorder",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L32",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_orderbook_orderbook",
+      "target": "engine_orderbook_orderbook_getbestbid",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L36",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_orderbook_orderbook",
+      "target": "engine_orderbook_orderbook_getbestask",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L40",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_orderbook_orderbook",
+      "target": "engine_orderbook_orderbook_getspread",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L44",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_orderbook_orderbook",
+      "target": "engine_orderbook_orderbook_getdepth",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L51",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_orderbook_orderbook",
+      "target": "engine_orderbook_orderbook_sortedinsertindex",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L71",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_orderbook_orderbook_addbid",
+      "target": "engine_orderbook_orderbook_sortedinsertindex",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L11",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_orderbook_orderbook_addask",
+      "target": "engine_orderbook_orderbook_sortedinsertindex",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L16",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_orderbook_orderbook_removeorder",
+      "target": "engine_orderbook_orderbook_removebid",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L33",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_orderbook_orderbook_removeorder",
+      "target": "engine_orderbook_orderbook_removeask",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L33",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_orderbook_orderbook_getspread",
+      "target": "engine_orderbook_orderbook_getbestbid",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L45",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_orderbook_orderbook_getspread",
+      "target": "engine_orderbook_orderbook_getbestask",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L46",
+      "weight": 1.0
+    },
+    {
+      "source": "src_engine_matchingengine_js",
+      "target": "engine_matchingengine_matchingengine",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L13",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_matchingengine_matchingengine",
+      "target": "engine_matchingengine_matchingengine_constructor",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L14",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_matchingengine_matchingengine",
+      "target": "engine_matchingengine_matchingengine_getorcreatebook",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L22",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_matchingengine_matchingengine",
+      "target": "engine_matchingengine_matchingengine_placeorder",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L41",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_matchingengine_matchingengine",
+      "target": "engine_matchingengine_matchingengine_matchorder",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L96",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_matchingengine_matchingengine",
+      "target": "engine_matchingengine_matchingengine_checkstoporders",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L192",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_matchingengine_matchingengine",
+      "target": "engine_matchingengine_matchingengine_cancelorder",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L232",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_matchingengine_matchingengine",
+      "target": "engine_matchingengine_matchingengine_getorderbook",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L251",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_matchingengine_matchingengine",
+      "target": "engine_matchingengine_matchingengine_getorder",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L255",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_matchingengine_matchingengine",
+      "target": "engine_matchingengine_matchingengine_getuserorders",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L259",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_matchingengine_matchingengine",
+      "target": "engine_matchingengine_matchingengine_getuseropenorders",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L267",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_matchingengine_matchingengine",
+      "target": "engine_matchingengine_matchingengine_getstoporders",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L273",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_matchingengine_matchingengine",
+      "target": "engine_matchingengine_matchingengine_getfeerates",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L278",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_matchingengine_matchingengine_placeorder",
+      "target": "engine_matchingengine_matchingengine_matchorder",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L71",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_matchingengine_matchingengine_placeorder",
+      "target": "engine_matchingengine_matchingengine_getorcreatebook",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L75",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_matchingengine_matchingengine_placeorder",
+      "target": "engine_matchingengine_matchingengine_checkstoporders",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L90",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_matchingengine_matchingengine_matchorder",
+      "target": "engine_matchingengine_matchingengine_getorcreatebook",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L97",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_matchingengine_matchingengine_cancelorder",
+      "target": "engine_matchingengine_matchingengine_getorcreatebook",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L242",
+      "weight": 1.0
+    },
+    {
+      "source": "engine_matchingengine_matchingengine_getorderbook",
+      "target": "engine_matchingengine_matchingengine_getorcreatebook",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L252",
+      "weight": 1.0
+    },
+    {
+      "source": "src_services_pricefeed_js",
+      "target": "services_pricefeed_pricefeed",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/services/PriceFeed.js",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "services_pricefeed_pricefeed",
+      "target": "services_pricefeed_pricefeed_constructor",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/services/PriceFeed.js",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "services_pricefeed_pricefeed",
+      "target": "services_pricefeed_pricefeed_buildsymbolmap",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/services/PriceFeed.js",
+      "source_location": "L15",
+      "weight": 1.0
+    },
+    {
+      "source": "services_pricefeed_pricefeed",
+      "target": "services_pricefeed_pricefeed_start",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/services/PriceFeed.js",
+      "source_location": "L25",
+      "weight": 1.0
+    },
+    {
+      "source": "services_pricefeed_pricefeed",
+      "target": "services_pricefeed_pricefeed_stop",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/services/PriceFeed.js",
+      "source_location": "L40",
+      "weight": 1.0
+    },
+    {
+      "source": "services_pricefeed_pricefeed",
+      "target": "services_pricefeed_pricefeed_fetchprices",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/services/PriceFeed.js",
+      "source_location": "L48",
+      "weight": 1.0
+    },
+    {
+      "source": "services_pricefeed_pricefeed",
+      "target": "services_pricefeed_pricefeed_getprice",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/services/PriceFeed.js",
+      "source_location": "L92",
+      "weight": 1.0
+    },
+    {
+      "source": "services_pricefeed_pricefeed",
+      "target": "services_pricefeed_pricefeed_getallprices",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/services/PriceFeed.js",
+      "source_location": "L97",
+      "weight": 1.0
+    },
+    {
+      "source": "services_pricefeed_pricefeed_constructor",
+      "target": "services_pricefeed_pricefeed_buildsymbolmap",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/services/PriceFeed.js",
+      "source_location": "L10",
+      "weight": 1.0
+    },
+    {
+      "source": "services_pricefeed_pricefeed_start",
+      "target": "services_pricefeed_pricefeed_fetchprices",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/services/PriceFeed.js",
+      "source_location": "L32",
+      "weight": 1.0
+    },
+    {
+      "source": "exchange_server_checkpricealerts",
+      "target": "db_connection_isdbconnected",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "server.js",
+      "source_location": "L432",
+      "weight": 1.0
+    },
+    {
+      "source": "exchange_server_startserver",
+      "target": "db_connection_connectdb",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "server.js",
+      "source_location": "L482",
+      "weight": 1.0
+    },
+    {
+      "source": "data_users_loginuser",
+      "target": "db_connection_isdbconnected",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "src/data/users.js",
+      "source_location": "L67",
+      "weight": 1.0
+    },
+    {
+      "source": "data_users_persistuserbalances",
+      "target": "db_connection_isdbconnected",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "src/data/users.js",
+      "source_location": "L139",
+      "weight": 1.0
+    },
+    {
+      "source": "data_users_persistalldirtyusers",
+      "target": "db_connection_isdbconnected",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "src/data/users.js",
+      "source_location": "L166",
+      "weight": 1.0
+    }
+  ],
+  "input_tokens": 0,
+  "output_tokens": 0
+}

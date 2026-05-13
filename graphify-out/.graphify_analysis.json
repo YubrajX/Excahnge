@@ -1,0 +1,288 @@
+{
+  "communities": {
+    "0": [
+      "data_users_creditfunds",
+      "data_users_getorcreateusersync",
+      "data_users_getuser",
+      "data_users_lockfunds",
+      "data_users_loginuser",
+      "data_users_persistalldirtyusers",
+      "data_users_persistuserbalances",
+      "data_users_unlockfunds",
+      "data_users_userexists",
+      "db_connection_connectdb",
+      "db_connection_getconnection",
+      "db_connection_isdbconnected",
+      "exchange_server_checkpricealerts",
+      "exchange_server_getusersockets",
+      "exchange_server_startserver",
+      "server_js",
+      "src_data_users_js",
+      "src_db_connection_js"
+    ],
+    "1": [
+      "engine_matchingengine_matchingengine",
+      "engine_matchingengine_matchingengine_cancelorder",
+      "engine_matchingengine_matchingengine_checkstoporders",
+      "engine_matchingengine_matchingengine_constructor",
+      "engine_matchingengine_matchingengine_getfeerates",
+      "engine_matchingengine_matchingengine_getorcreatebook",
+      "engine_matchingengine_matchingengine_getorder",
+      "engine_matchingengine_matchingengine_getorderbook",
+      "engine_matchingengine_matchingengine_getstoporders",
+      "engine_matchingengine_matchingengine_getuseropenorders",
+      "engine_matchingengine_matchingengine_getuserorders",
+      "engine_matchingengine_matchingengine_matchorder",
+      "engine_matchingengine_matchingengine_placeorder",
+      "src_engine_matchingengine_js"
+    ],
+    "2": [
+      "engine_orderbook_orderbook",
+      "engine_orderbook_orderbook_addask",
+      "engine_orderbook_orderbook_addbid",
+      "engine_orderbook_orderbook_constructor",
+      "engine_orderbook_orderbook_getbestask",
+      "engine_orderbook_orderbook_getbestbid",
+      "engine_orderbook_orderbook_getdepth",
+      "engine_orderbook_orderbook_getspread",
+      "engine_orderbook_orderbook_removeask",
+      "engine_orderbook_orderbook_removebid",
+      "engine_orderbook_orderbook_removeorder",
+      "engine_orderbook_orderbook_sortedinsertindex",
+      "src_engine_orderbook_js"
+    ],
+    "3": [
+      "engine_tradehistory_tradehistory",
+      "engine_tradehistory_tradehistory_addtrade",
+      "engine_tradehistory_tradehistory_constructor",
+      "engine_tradehistory_tradehistory_getallstats24h",
+      "engine_tradehistory_tradehistory_getcandles",
+      "engine_tradehistory_tradehistory_getlastprice",
+      "engine_tradehistory_tradehistory_getleaderboard",
+      "engine_tradehistory_tradehistory_getrecenttrades",
+      "engine_tradehistory_tradehistory_getstats24h",
+      "engine_tradehistory_tradehistory_updatestats",
+      "src_engine_tradehistory_js"
+    ],
+    "4": [
+      "js_app",
+      "js_app_buildpairdropdown",
+      "js_app_initdepthchart",
+      "js_app_loadalerts",
+      "js_app_loadleaderboard",
+      "js_app_loadpairs",
+      "js_app_populatealertpairs",
+      "js_app_updatemarketspage",
+      "js_app_updatepairprice",
+      "js_app_updatetickerbar"
+    ],
+    "5": [
+      "js_app_formatcompact",
+      "js_app_initsocket",
+      "js_app_loadallorders",
+      "js_app_renderorderbook",
+      "js_app_showtoast",
+      "js_app_showtradematchbanner",
+      "js_app_updatedepthchart",
+      "js_app_updatepairdropdownprices",
+      "js_app_updatestatsbar",
+      "public_js_app_js"
+    ],
+    "6": [
+      "services_pricefeed_pricefeed",
+      "services_pricefeed_pricefeed_buildsymbolmap",
+      "services_pricefeed_pricefeed_constructor",
+      "services_pricefeed_pricefeed_fetchprices",
+      "services_pricefeed_pricefeed_getallprices",
+      "services_pricefeed_pricefeed_getprice",
+      "services_pricefeed_pricefeed_start",
+      "services_pricefeed_pricefeed_stop",
+      "src_services_pricefeed_js"
+    ],
+    "7": [
+      "js_app_addtraderow",
+      "js_app_fetchportfolio",
+      "js_app_formatnum",
+      "js_app_updateavailable",
+      "js_app_updatebalancedisplay",
+      "js_app_updateopenorders",
+      "js_app_updateordertotal"
+    ],
+    "8": [
+      "simulation_pricesimulator_pricesimulator",
+      "simulation_pricesimulator_pricesimulator_constructor",
+      "simulation_pricesimulator_pricesimulator_seedorderbooks",
+      "simulation_pricesimulator_pricesimulator_start",
+      "simulation_pricesimulator_pricesimulator_stop",
+      "simulation_pricesimulator_pricesimulator_tick",
+      "src_simulation_pricesimulator_js"
+    ],
+    "9": [
+      "js_app_initchart",
+      "js_app_subscribetopair",
+      "js_app_updateorderbutton"
+    ],
+    "10": [
+      "index_html_orderbook",
+      "index_html_tradingchart"
+    ],
+    "11": [
+      "src_models_order_js"
+    ],
+    "12": [
+      "src_models_user_js"
+    ],
+    "13": [
+      "src_models_trade_js"
+    ],
+    "14": [
+      "src_models_alert_js"
+    ],
+    "15": [
+      "src_data_assets_js"
+    ],
+    "16": [
+      "index_html_portfolio"
+    ]
+  },
+  "cohesion": {
+    "0": 0.15,
+    "1": 0.21,
+    "2": 0.23,
+    "3": 0.2,
+    "4": 0.29,
+    "5": 0.27,
+    "6": 0.28,
+    "7": 0.43,
+    "8": 0.29,
+    "9": 0.67,
+    "10": 1.0,
+    "11": 1.0,
+    "12": 1.0,
+    "13": 1.0,
+    "14": 1.0,
+    "15": 1.0,
+    "16": 1.0
+  },
+  "gods": [
+    {
+      "id": "js_app",
+      "label": "$()",
+      "degree": 23
+    },
+    {
+      "id": "engine_matchingengine_matchingengine",
+      "label": "MatchingEngine",
+      "degree": 13
+    },
+    {
+      "id": "engine_orderbook_orderbook",
+      "label": "OrderBook",
+      "degree": 12
+    },
+    {
+      "id": "engine_tradehistory_tradehistory",
+      "label": "TradeHistory",
+      "degree": 10
+    },
+    {
+      "id": "js_app_formatnum",
+      "label": "formatNum()",
+      "degree": 9
+    },
+    {
+      "id": "services_pricefeed_pricefeed",
+      "label": "PriceFeed",
+      "degree": 8
+    },
+    {
+      "id": "js_app_loadpairs",
+      "label": "loadPairs()",
+      "degree": 6
+    },
+    {
+      "id": "js_app_updateavailable",
+      "label": "updateAvailable()",
+      "degree": 6
+    },
+    {
+      "id": "simulation_pricesimulator_pricesimulator",
+      "label": "PriceSimulator",
+      "degree": 6
+    },
+    {
+      "id": "js_app_subscribetopair",
+      "label": "subscribeToPair()",
+      "degree": 5
+    }
+  ],
+  "surprises": [
+    {
+      "source": "checkPriceAlerts()",
+      "target": "isDBConnected()",
+      "source_files": [
+        "server.js",
+        "src/db/connection.js"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories"
+    },
+    {
+      "source": "startServer()",
+      "target": "connectDB()",
+      "source_files": [
+        "server.js",
+        "src/db/connection.js"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories"
+    },
+    {
+      "source": "persistUserBalances()",
+      "target": "isDBConnected()",
+      "source_files": [
+        "src/data/users.js",
+        "src/db/connection.js"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source; peripheral node `persistUserBalances()` unexpectedly reaches hub `isDBConnected()`"
+    },
+    {
+      "source": "persistAllDirtyUsers()",
+      "target": "isDBConnected()",
+      "source_files": [
+        "src/data/users.js",
+        "src/db/connection.js"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source; peripheral node `persistAllDirtyUsers()` unexpectedly reaches hub `isDBConnected()`"
+    },
+    {
+      "source": "loginUser()",
+      "target": "isDBConnected()",
+      "source_files": [
+        "src/data/users.js",
+        "src/db/connection.js"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source"
+    }
+  ],
+  "questions": [
+    {
+      "type": "bridge_node",
+      "question": "Why does `$()` connect `Community 4` to `Community 9`, `Community 5`, `Community 7`?",
+      "why": "High betweenness centrality (0.018) - this node is a cross-community bridge."
+    },
+    {
+      "type": "isolated_nodes",
+      "question": "What connects `Order Book UI`, `Trading Chart`, `Portfolio Sidebar` to the rest of the system?",
+      "why": "3 weakly-connected nodes found - possible documentation gaps or missing edges."
+    }
+  ]
+}

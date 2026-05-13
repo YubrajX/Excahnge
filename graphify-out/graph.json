@@ -1,0 +1,2679 @@
+{
+  "directed": false,
+  "multigraph": false,
+  "graph": {},
+  "nodes": [
+    {
+      "label": "server.js",
+      "file_type": "code",
+      "source_file": "server.js",
+      "source_location": "L1",
+      "id": "server_js",
+      "community": 0,
+      "norm_label": "server.js"
+    },
+    {
+      "label": "getUserSockets()",
+      "file_type": "code",
+      "source_file": "server.js",
+      "source_location": "L116",
+      "id": "exchange_server_getusersockets",
+      "community": 0,
+      "norm_label": "getusersockets()"
+    },
+    {
+      "label": "checkPriceAlerts()",
+      "file_type": "code",
+      "source_file": "server.js",
+      "source_location": "L430",
+      "id": "exchange_server_checkpricealerts",
+      "community": 0,
+      "norm_label": "checkpricealerts()"
+    },
+    {
+      "label": "startServer()",
+      "file_type": "code",
+      "source_file": "server.js",
+      "source_location": "L481",
+      "id": "exchange_server_startserver",
+      "community": 0,
+      "norm_label": "startserver()"
+    },
+    {
+      "label": "app.js",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L1",
+      "id": "public_js_app_js",
+      "community": 5,
+      "norm_label": "app.js"
+    },
+    {
+      "label": "$()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L26",
+      "id": "js_app",
+      "community": 4,
+      "norm_label": "$()"
+    },
+    {
+      "label": "initSocket()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L61",
+      "id": "js_app_initsocket",
+      "community": 5,
+      "norm_label": "initsocket()"
+    },
+    {
+      "label": "showTradeMatchBanner()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L197",
+      "id": "js_app_showtradematchbanner",
+      "community": 5,
+      "norm_label": "showtradematchbanner()"
+    },
+    {
+      "label": "subscribeToPair()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L214",
+      "id": "js_app_subscribetopair",
+      "community": 9,
+      "norm_label": "subscribetopair()"
+    },
+    {
+      "label": "loadPairs()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L236",
+      "id": "js_app_loadpairs",
+      "community": 4,
+      "norm_label": "loadpairs()"
+    },
+    {
+      "label": "buildPairDropdown()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L254",
+      "id": "js_app_buildpairdropdown",
+      "community": 4,
+      "norm_label": "buildpairdropdown()"
+    },
+    {
+      "label": "updatePairDropdownPrices()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L284",
+      "id": "js_app_updatepairdropdownprices",
+      "community": 5,
+      "norm_label": "updatepairdropdownprices()"
+    },
+    {
+      "label": "updatePairPrice()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L305",
+      "id": "js_app_updatepairprice",
+      "community": 4,
+      "norm_label": "updatepairprice()"
+    },
+    {
+      "label": "updateStatsBar()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L311",
+      "id": "js_app_updatestatsbar",
+      "community": 5,
+      "norm_label": "updatestatsbar()"
+    },
+    {
+      "label": "updateTickerBar()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L324",
+      "id": "js_app_updatetickerbar",
+      "community": 4,
+      "norm_label": "updatetickerbar()"
+    },
+    {
+      "label": "initChart()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L334",
+      "id": "js_app_initchart",
+      "community": 9,
+      "norm_label": "initchart()"
+    },
+    {
+      "label": "initDepthChart()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L355",
+      "id": "js_app_initdepthchart",
+      "community": 4,
+      "norm_label": "initdepthchart()"
+    },
+    {
+      "label": "updateDepthChart()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L373",
+      "id": "js_app_updatedepthchart",
+      "community": 5,
+      "norm_label": "updatedepthchart()"
+    },
+    {
+      "label": "renderOrderBook()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L405",
+      "id": "js_app_renderorderbook",
+      "community": 5,
+      "norm_label": "renderorderbook()"
+    },
+    {
+      "label": "addTradeRow()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L451",
+      "id": "js_app_addtraderow",
+      "community": 7,
+      "norm_label": "addtraderow()"
+    },
+    {
+      "label": "updateOrderButton()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L502",
+      "id": "js_app_updateorderbutton",
+      "community": 9,
+      "norm_label": "updateorderbutton()"
+    },
+    {
+      "label": "updateAvailable()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L509",
+      "id": "js_app_updateavailable",
+      "community": 7,
+      "norm_label": "updateavailable()"
+    },
+    {
+      "label": "updateOrderTotal()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L558",
+      "id": "js_app_updateordertotal",
+      "community": 7,
+      "norm_label": "updateordertotal()"
+    },
+    {
+      "label": "updateOpenOrders()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L633",
+      "id": "js_app_updateopenorders",
+      "community": 7,
+      "norm_label": "updateopenorders()"
+    },
+    {
+      "label": "updateBalanceDisplay()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L686",
+      "id": "js_app_updatebalancedisplay",
+      "community": 7,
+      "norm_label": "updatebalancedisplay()"
+    },
+    {
+      "label": "fetchPortfolio()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L716",
+      "id": "js_app_fetchportfolio",
+      "community": 7,
+      "norm_label": "fetchportfolio()"
+    },
+    {
+      "label": "loadAllOrders()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L769",
+      "id": "js_app_loadallorders",
+      "community": 5,
+      "norm_label": "loadallorders()"
+    },
+    {
+      "label": "updateMarketsPage()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L813",
+      "id": "js_app_updatemarketspage",
+      "community": 4,
+      "norm_label": "updatemarketspage()"
+    },
+    {
+      "label": "loadLeaderboard()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L858",
+      "id": "js_app_loadleaderboard",
+      "community": 4,
+      "norm_label": "loadleaderboard()"
+    },
+    {
+      "label": "populateAlertPairs()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L896",
+      "id": "js_app_populatealertpairs",
+      "community": 4,
+      "norm_label": "populatealertpairs()"
+    },
+    {
+      "label": "loadAlerts()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L918",
+      "id": "js_app_loadalerts",
+      "community": 4,
+      "norm_label": "loadalerts()"
+    },
+    {
+      "label": "showToast()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L955",
+      "id": "js_app_showtoast",
+      "community": 5,
+      "norm_label": "showtoast()"
+    },
+    {
+      "label": "formatNum()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L975",
+      "id": "js_app_formatnum",
+      "community": 7,
+      "norm_label": "formatnum()"
+    },
+    {
+      "label": "formatCompact()",
+      "file_type": "code",
+      "source_file": "public/js/app.js",
+      "source_location": "L982",
+      "id": "js_app_formatcompact",
+      "community": 5,
+      "norm_label": "formatcompact()"
+    },
+    {
+      "label": "PriceSimulator.js",
+      "file_type": "code",
+      "source_file": "src/simulation/PriceSimulator.js",
+      "source_location": "L1",
+      "id": "src_simulation_pricesimulator_js",
+      "community": 8,
+      "norm_label": "pricesimulator.js"
+    },
+    {
+      "label": "PriceSimulator",
+      "file_type": "code",
+      "source_file": "src/simulation/PriceSimulator.js",
+      "source_location": "L6",
+      "id": "simulation_pricesimulator_pricesimulator",
+      "community": 8,
+      "norm_label": "pricesimulator"
+    },
+    {
+      "label": ".constructor()",
+      "file_type": "code",
+      "source_file": "src/simulation/PriceSimulator.js",
+      "source_location": "L7",
+      "id": "simulation_pricesimulator_pricesimulator_constructor",
+      "community": 8,
+      "norm_label": ".constructor()"
+    },
+    {
+      "label": ".start()",
+      "file_type": "code",
+      "source_file": "src/simulation/PriceSimulator.js",
+      "source_location": "L26",
+      "id": "simulation_pricesimulator_pricesimulator_start",
+      "community": 8,
+      "norm_label": ".start()"
+    },
+    {
+      "label": ".stop()",
+      "file_type": "code",
+      "source_file": "src/simulation/PriceSimulator.js",
+      "source_location": "L42",
+      "id": "simulation_pricesimulator_pricesimulator_stop",
+      "community": 8,
+      "norm_label": ".stop()"
+    },
+    {
+      "label": "._seedOrderBooks()",
+      "file_type": "code",
+      "source_file": "src/simulation/PriceSimulator.js",
+      "source_location": "L47",
+      "id": "simulation_pricesimulator_pricesimulator_seedorderbooks",
+      "community": 8,
+      "norm_label": "._seedorderbooks()"
+    },
+    {
+      "label": "._tick()",
+      "file_type": "code",
+      "source_file": "src/simulation/PriceSimulator.js",
+      "source_location": "L82",
+      "id": "simulation_pricesimulator_pricesimulator_tick",
+      "community": 8,
+      "norm_label": "._tick()"
+    },
+    {
+      "label": "Order.js",
+      "file_type": "code",
+      "source_file": "src/models/Order.js",
+      "source_location": "L1",
+      "id": "src_models_order_js",
+      "community": 11,
+      "norm_label": "order.js"
+    },
+    {
+      "label": "User.js",
+      "file_type": "code",
+      "source_file": "src/models/User.js",
+      "source_location": "L1",
+      "id": "src_models_user_js",
+      "community": 12,
+      "norm_label": "user.js"
+    },
+    {
+      "label": "Trade.js",
+      "file_type": "code",
+      "source_file": "src/models/Trade.js",
+      "source_location": "L1",
+      "id": "src_models_trade_js",
+      "community": 13,
+      "norm_label": "trade.js"
+    },
+    {
+      "label": "Alert.js",
+      "file_type": "code",
+      "source_file": "src/models/Alert.js",
+      "source_location": "L1",
+      "id": "src_models_alert_js",
+      "community": 14,
+      "norm_label": "alert.js"
+    },
+    {
+      "label": "connection.js",
+      "file_type": "code",
+      "source_file": "src/db/connection.js",
+      "source_location": "L1",
+      "id": "src_db_connection_js",
+      "community": 0,
+      "norm_label": "connection.js"
+    },
+    {
+      "label": "connectDB()",
+      "file_type": "code",
+      "source_file": "src/db/connection.js",
+      "source_location": "L7",
+      "id": "db_connection_connectdb",
+      "community": 0,
+      "norm_label": "connectdb()"
+    },
+    {
+      "label": "isDBConnected()",
+      "file_type": "code",
+      "source_file": "src/db/connection.js",
+      "source_location": "L43",
+      "id": "db_connection_isdbconnected",
+      "community": 0,
+      "norm_label": "isdbconnected()"
+    },
+    {
+      "label": "getConnection()",
+      "file_type": "code",
+      "source_file": "src/db/connection.js",
+      "source_location": "L47",
+      "id": "db_connection_getconnection",
+      "community": 0,
+      "norm_label": "getconnection()"
+    },
+    {
+      "label": "users.js",
+      "file_type": "code",
+      "source_file": "src/data/users.js",
+      "source_location": "L1",
+      "id": "src_data_users_js",
+      "community": 0,
+      "norm_label": "users.js"
+    },
+    {
+      "label": "getOrCreateUserSync()",
+      "file_type": "code",
+      "source_file": "src/data/users.js",
+      "source_location": "L13",
+      "id": "data_users_getorcreateusersync",
+      "community": 0,
+      "norm_label": "getorcreateusersync()"
+    },
+    {
+      "label": "getUser()",
+      "file_type": "code",
+      "source_file": "src/data/users.js",
+      "source_location": "L29",
+      "id": "data_users_getuser",
+      "community": 0,
+      "norm_label": "getuser()"
+    },
+    {
+      "label": "userExists()",
+      "file_type": "code",
+      "source_file": "src/data/users.js",
+      "source_location": "L33",
+      "id": "data_users_userexists",
+      "community": 0,
+      "norm_label": "userexists()"
+    },
+    {
+      "label": "lockFunds()",
+      "file_type": "code",
+      "source_file": "src/data/users.js",
+      "source_location": "L37",
+      "id": "data_users_lockfunds",
+      "community": 0,
+      "norm_label": "lockfunds()"
+    },
+    {
+      "label": "creditFunds()",
+      "file_type": "code",
+      "source_file": "src/data/users.js",
+      "source_location": "L46",
+      "id": "data_users_creditfunds",
+      "community": 0,
+      "norm_label": "creditfunds()"
+    },
+    {
+      "label": "unlockFunds()",
+      "file_type": "code",
+      "source_file": "src/data/users.js",
+      "source_location": "L54",
+      "id": "data_users_unlockfunds",
+      "community": 0,
+      "norm_label": "unlockfunds()"
+    },
+    {
+      "label": "loginUser()",
+      "file_type": "code",
+      "source_file": "src/data/users.js",
+      "source_location": "L63",
+      "id": "data_users_loginuser",
+      "community": 0,
+      "norm_label": "loginuser()"
+    },
+    {
+      "label": "persistUserBalances()",
+      "file_type": "code",
+      "source_file": "src/data/users.js",
+      "source_location": "L138",
+      "id": "data_users_persistuserbalances",
+      "community": 0,
+      "norm_label": "persistuserbalances()"
+    },
+    {
+      "label": "persistAllDirtyUsers()",
+      "file_type": "code",
+      "source_file": "src/data/users.js",
+      "source_location": "L165",
+      "id": "data_users_persistalldirtyusers",
+      "community": 0,
+      "norm_label": "persistalldirtyusers()"
+    },
+    {
+      "label": "assets.js",
+      "file_type": "code",
+      "source_file": "src/data/assets.js",
+      "source_location": "L1",
+      "id": "src_data_assets_js",
+      "community": 15,
+      "norm_label": "assets.js"
+    },
+    {
+      "label": "TradeHistory.js",
+      "file_type": "code",
+      "source_file": "src/engine/TradeHistory.js",
+      "source_location": "L1",
+      "id": "src_engine_tradehistory_js",
+      "community": 3,
+      "norm_label": "tradehistory.js"
+    },
+    {
+      "label": "TradeHistory",
+      "file_type": "code",
+      "source_file": "src/engine/TradeHistory.js",
+      "source_location": "L3",
+      "id": "engine_tradehistory_tradehistory",
+      "community": 3,
+      "norm_label": "tradehistory"
+    },
+    {
+      "label": ".constructor()",
+      "file_type": "code",
+      "source_file": "src/engine/TradeHistory.js",
+      "source_location": "L4",
+      "id": "engine_tradehistory_tradehistory_constructor",
+      "community": 3,
+      "norm_label": ".constructor()"
+    },
+    {
+      "label": ".addTrade()",
+      "file_type": "code",
+      "source_file": "src/engine/TradeHistory.js",
+      "source_location": "L9",
+      "id": "engine_tradehistory_tradehistory_addtrade",
+      "community": 3,
+      "norm_label": ".addtrade()"
+    },
+    {
+      "label": ".getRecentTrades()",
+      "file_type": "code",
+      "source_file": "src/engine/TradeHistory.js",
+      "source_location": "L22",
+      "id": "engine_tradehistory_tradehistory_getrecenttrades",
+      "community": 3,
+      "norm_label": ".getrecenttrades()"
+    },
+    {
+      "label": ".getLastPrice()",
+      "file_type": "code",
+      "source_file": "src/engine/TradeHistory.js",
+      "source_location": "L27",
+      "id": "engine_tradehistory_tradehistory_getlastprice",
+      "community": 3,
+      "norm_label": ".getlastprice()"
+    },
+    {
+      "label": "._updateStats()",
+      "file_type": "code",
+      "source_file": "src/engine/TradeHistory.js",
+      "source_location": "L34",
+      "id": "engine_tradehistory_tradehistory_updatestats",
+      "community": 3,
+      "norm_label": "._updatestats()"
+    },
+    {
+      "label": ".getStats24h()",
+      "file_type": "code",
+      "source_file": "src/engine/TradeHistory.js",
+      "source_location": "L64",
+      "id": "engine_tradehistory_tradehistory_getstats24h",
+      "community": 3,
+      "norm_label": ".getstats24h()"
+    },
+    {
+      "label": ".getAllStats24h()",
+      "file_type": "code",
+      "source_file": "src/engine/TradeHistory.js",
+      "source_location": "L72",
+      "id": "engine_tradehistory_tradehistory_getallstats24h",
+      "community": 3,
+      "norm_label": ".getallstats24h()"
+    },
+    {
+      "label": ".getCandles()",
+      "file_type": "code",
+      "source_file": "src/engine/TradeHistory.js",
+      "source_location": "L77",
+      "id": "engine_tradehistory_tradehistory_getcandles",
+      "community": 3,
+      "norm_label": ".getcandles()"
+    },
+    {
+      "label": ".getLeaderboard()",
+      "file_type": "code",
+      "source_file": "src/engine/TradeHistory.js",
+      "source_location": "L131",
+      "id": "engine_tradehistory_tradehistory_getleaderboard",
+      "community": 3,
+      "norm_label": ".getleaderboard()"
+    },
+    {
+      "label": "OrderBook.js",
+      "file_type": "code",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L1",
+      "id": "src_engine_orderbook_js",
+      "community": 2,
+      "norm_label": "orderbook.js"
+    },
+    {
+      "label": "OrderBook",
+      "file_type": "code",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L3",
+      "id": "engine_orderbook_orderbook",
+      "community": 2,
+      "norm_label": "orderbook"
+    },
+    {
+      "label": ".constructor()",
+      "file_type": "code",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L4",
+      "id": "engine_orderbook_orderbook_constructor",
+      "community": 2,
+      "norm_label": ".constructor()"
+    },
+    {
+      "label": ".addBid()",
+      "file_type": "code",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L10",
+      "id": "engine_orderbook_orderbook_addbid",
+      "community": 2,
+      "norm_label": ".addbid()"
+    },
+    {
+      "label": ".addAsk()",
+      "file_type": "code",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L15",
+      "id": "engine_orderbook_orderbook_addask",
+      "community": 2,
+      "norm_label": ".addask()"
+    },
+    {
+      "label": ".removeBid()",
+      "file_type": "code",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L20",
+      "id": "engine_orderbook_orderbook_removebid",
+      "community": 2,
+      "norm_label": ".removebid()"
+    },
+    {
+      "label": ".removeAsk()",
+      "file_type": "code",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L26",
+      "id": "engine_orderbook_orderbook_removeask",
+      "community": 2,
+      "norm_label": ".removeask()"
+    },
+    {
+      "label": ".removeOrder()",
+      "file_type": "code",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L32",
+      "id": "engine_orderbook_orderbook_removeorder",
+      "community": 2,
+      "norm_label": ".removeorder()"
+    },
+    {
+      "label": ".getBestBid()",
+      "file_type": "code",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L36",
+      "id": "engine_orderbook_orderbook_getbestbid",
+      "community": 2,
+      "norm_label": ".getbestbid()"
+    },
+    {
+      "label": ".getBestAsk()",
+      "file_type": "code",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L40",
+      "id": "engine_orderbook_orderbook_getbestask",
+      "community": 2,
+      "norm_label": ".getbestask()"
+    },
+    {
+      "label": ".getSpread()",
+      "file_type": "code",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L44",
+      "id": "engine_orderbook_orderbook_getspread",
+      "community": 2,
+      "norm_label": ".getspread()"
+    },
+    {
+      "label": ".getDepth()",
+      "file_type": "code",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L51",
+      "id": "engine_orderbook_orderbook_getdepth",
+      "community": 2,
+      "norm_label": ".getdepth()"
+    },
+    {
+      "label": "._sortedInsertIndex()",
+      "file_type": "code",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L71",
+      "id": "engine_orderbook_orderbook_sortedinsertindex",
+      "community": 2,
+      "norm_label": "._sortedinsertindex()"
+    },
+    {
+      "label": "MatchingEngine.js",
+      "file_type": "code",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L1",
+      "id": "src_engine_matchingengine_js",
+      "community": 1,
+      "norm_label": "matchingengine.js"
+    },
+    {
+      "label": "MatchingEngine",
+      "file_type": "code",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L13",
+      "id": "engine_matchingengine_matchingengine",
+      "community": 1,
+      "norm_label": "matchingengine"
+    },
+    {
+      "label": ".constructor()",
+      "file_type": "code",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L14",
+      "id": "engine_matchingengine_matchingengine_constructor",
+      "community": 1,
+      "norm_label": ".constructor()"
+    },
+    {
+      "label": ".getOrCreateBook()",
+      "file_type": "code",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L22",
+      "id": "engine_matchingengine_matchingengine_getorcreatebook",
+      "community": 1,
+      "norm_label": ".getorcreatebook()"
+    },
+    {
+      "label": ".placeOrder()",
+      "file_type": "code",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L41",
+      "id": "engine_matchingengine_matchingengine_placeorder",
+      "community": 1,
+      "norm_label": ".placeorder()"
+    },
+    {
+      "label": "._matchOrder()",
+      "file_type": "code",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L96",
+      "id": "engine_matchingengine_matchingengine_matchorder",
+      "community": 1,
+      "norm_label": "._matchorder()"
+    },
+    {
+      "label": "._checkStopOrders()",
+      "file_type": "code",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L192",
+      "id": "engine_matchingengine_matchingengine_checkstoporders",
+      "community": 1,
+      "norm_label": "._checkstoporders()"
+    },
+    {
+      "label": ".cancelOrder()",
+      "file_type": "code",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L232",
+      "id": "engine_matchingengine_matchingengine_cancelorder",
+      "community": 1,
+      "norm_label": ".cancelorder()"
+    },
+    {
+      "label": ".getOrderBook()",
+      "file_type": "code",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L251",
+      "id": "engine_matchingengine_matchingengine_getorderbook",
+      "community": 1,
+      "norm_label": ".getorderbook()"
+    },
+    {
+      "label": ".getOrder()",
+      "file_type": "code",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L255",
+      "id": "engine_matchingengine_matchingengine_getorder",
+      "community": 1,
+      "norm_label": ".getorder()"
+    },
+    {
+      "label": ".getUserOrders()",
+      "file_type": "code",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L259",
+      "id": "engine_matchingengine_matchingengine_getuserorders",
+      "community": 1,
+      "norm_label": ".getuserorders()"
+    },
+    {
+      "label": ".getUserOpenOrders()",
+      "file_type": "code",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L267",
+      "id": "engine_matchingengine_matchingengine_getuseropenorders",
+      "community": 1,
+      "norm_label": ".getuseropenorders()"
+    },
+    {
+      "label": ".getStopOrders()",
+      "file_type": "code",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L273",
+      "id": "engine_matchingengine_matchingengine_getstoporders",
+      "community": 1,
+      "norm_label": ".getstoporders()"
+    },
+    {
+      "label": ".getFeeRates()",
+      "file_type": "code",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L278",
+      "id": "engine_matchingengine_matchingengine_getfeerates",
+      "community": 1,
+      "norm_label": ".getfeerates()"
+    },
+    {
+      "label": "PriceFeed.js",
+      "file_type": "code",
+      "source_file": "src/services/PriceFeed.js",
+      "source_location": "L1",
+      "id": "src_services_pricefeed_js",
+      "community": 6,
+      "norm_label": "pricefeed.js"
+    },
+    {
+      "label": "PriceFeed",
+      "file_type": "code",
+      "source_file": "src/services/PriceFeed.js",
+      "source_location": "L6",
+      "id": "services_pricefeed_pricefeed",
+      "community": 6,
+      "norm_label": "pricefeed"
+    },
+    {
+      "label": ".constructor()",
+      "file_type": "code",
+      "source_file": "src/services/PriceFeed.js",
+      "source_location": "L7",
+      "id": "services_pricefeed_pricefeed_constructor",
+      "community": 6,
+      "norm_label": ".constructor()"
+    },
+    {
+      "label": "._buildSymbolMap()",
+      "file_type": "code",
+      "source_file": "src/services/PriceFeed.js",
+      "source_location": "L15",
+      "id": "services_pricefeed_pricefeed_buildsymbolmap",
+      "community": 6,
+      "norm_label": "._buildsymbolmap()"
+    },
+    {
+      "label": ".start()",
+      "file_type": "code",
+      "source_file": "src/services/PriceFeed.js",
+      "source_location": "L25",
+      "id": "services_pricefeed_pricefeed_start",
+      "community": 6,
+      "norm_label": ".start()"
+    },
+    {
+      "label": ".stop()",
+      "file_type": "code",
+      "source_file": "src/services/PriceFeed.js",
+      "source_location": "L40",
+      "id": "services_pricefeed_pricefeed_stop",
+      "community": 6,
+      "norm_label": ".stop()"
+    },
+    {
+      "label": "._fetchPrices()",
+      "file_type": "code",
+      "source_file": "src/services/PriceFeed.js",
+      "source_location": "L48",
+      "id": "services_pricefeed_pricefeed_fetchprices",
+      "community": 6,
+      "norm_label": "._fetchprices()"
+    },
+    {
+      "label": ".getPrice()",
+      "file_type": "code",
+      "source_file": "src/services/PriceFeed.js",
+      "source_location": "L92",
+      "id": "services_pricefeed_pricefeed_getprice",
+      "community": 6,
+      "norm_label": ".getprice()"
+    },
+    {
+      "label": ".getAllPrices()",
+      "file_type": "code",
+      "source_file": "src/services/PriceFeed.js",
+      "source_location": "L97",
+      "id": "services_pricefeed_pricefeed_getallprices",
+      "community": 6,
+      "norm_label": ".getallprices()"
+    },
+    {
+      "label": "Order Book UI",
+      "file_type": "document",
+      "source_file": "public/index.html",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "index_html_orderbook",
+      "community": 10,
+      "norm_label": "order book ui"
+    },
+    {
+      "label": "Trading Chart",
+      "file_type": "document",
+      "source_file": "public/index.html",
+      "id": "index_html_tradingchart",
+      "community": 10,
+      "norm_label": "trading chart"
+    },
+    {
+      "label": "Portfolio Sidebar",
+      "file_type": "document",
+      "source_file": "public/index.html",
+      "id": "index_html_portfolio",
+      "community": 16,
+      "norm_label": "portfolio sidebar"
+    }
+  ],
+  "links": [
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "server.js",
+      "source_location": "L116",
+      "weight": 1.0,
+      "source": "server_js",
+      "target": "exchange_server_getusersockets",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "server.js",
+      "source_location": "L430",
+      "weight": 1.0,
+      "source": "server_js",
+      "target": "exchange_server_checkpricealerts",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "server.js",
+      "source_location": "L481",
+      "weight": 1.0,
+      "source": "server_js",
+      "target": "exchange_server_startserver",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "server.js",
+      "source_location": "L446",
+      "weight": 1.0,
+      "source": "exchange_server_checkpricealerts",
+      "target": "exchange_server_getusersockets",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "server.js",
+      "source_location": "L432",
+      "weight": 1.0,
+      "source": "exchange_server_checkpricealerts",
+      "target": "db_connection_isdbconnected"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "server.js",
+      "source_location": "L482",
+      "weight": 1.0,
+      "source": "exchange_server_startserver",
+      "target": "db_connection_connectdb"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L27",
+      "weight": 1.0,
+      "source": "public_js_app_js",
+      "target": "js_app",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L61",
+      "weight": 1.0,
+      "source": "public_js_app_js",
+      "target": "js_app_initsocket",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L197",
+      "weight": 1.0,
+      "source": "public_js_app_js",
+      "target": "js_app_showtradematchbanner",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L214",
+      "weight": 1.0,
+      "source": "public_js_app_js",
+      "target": "js_app_subscribetopair",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L236",
+      "weight": 1.0,
+      "source": "public_js_app_js",
+      "target": "js_app_loadpairs",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L254",
+      "weight": 1.0,
+      "source": "public_js_app_js",
+      "target": "js_app_buildpairdropdown",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L284",
+      "weight": 1.0,
+      "source": "public_js_app_js",
+      "target": "js_app_updatepairdropdownprices",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L305",
+      "weight": 1.0,
+      "source": "public_js_app_js",
+      "target": "js_app_updatepairprice",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L311",
+      "weight": 1.0,
+      "source": "public_js_app_js",
+      "target": "js_app_updatestatsbar",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L324",
+      "weight": 1.0,
+      "source": "public_js_app_js",
+      "target": "js_app_updatetickerbar",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L334",
+      "weight": 1.0,
+      "source": "public_js_app_js",
+      "target": "js_app_initchart",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L355",
+      "weight": 1.0,
+      "source": "public_js_app_js",
+      "target": "js_app_initdepthchart",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L373",
+      "weight": 1.0,
+      "source": "public_js_app_js",
+      "target": "js_app_updatedepthchart",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L405",
+      "weight": 1.0,
+      "source": "public_js_app_js",
+      "target": "js_app_renderorderbook",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L451",
+      "weight": 1.0,
+      "source": "public_js_app_js",
+      "target": "js_app_addtraderow",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L502",
+      "weight": 1.0,
+      "source": "public_js_app_js",
+      "target": "js_app_updateorderbutton",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L509",
+      "weight": 1.0,
+      "source": "public_js_app_js",
+      "target": "js_app_updateavailable",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L558",
+      "weight": 1.0,
+      "source": "public_js_app_js",
+      "target": "js_app_updateordertotal",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L633",
+      "weight": 1.0,
+      "source": "public_js_app_js",
+      "target": "js_app_updateopenorders",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L686",
+      "weight": 1.0,
+      "source": "public_js_app_js",
+      "target": "js_app_updatebalancedisplay",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L716",
+      "weight": 1.0,
+      "source": "public_js_app_js",
+      "target": "js_app_fetchportfolio",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L769",
+      "weight": 1.0,
+      "source": "public_js_app_js",
+      "target": "js_app_loadallorders",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L813",
+      "weight": 1.0,
+      "source": "public_js_app_js",
+      "target": "js_app_updatemarketspage",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L858",
+      "weight": 1.0,
+      "source": "public_js_app_js",
+      "target": "js_app_loadleaderboard",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L896",
+      "weight": 1.0,
+      "source": "public_js_app_js",
+      "target": "js_app_populatealertpairs",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L918",
+      "weight": 1.0,
+      "source": "public_js_app_js",
+      "target": "js_app_loadalerts",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L955",
+      "weight": 1.0,
+      "source": "public_js_app_js",
+      "target": "js_app_showtoast",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L975",
+      "weight": 1.0,
+      "source": "public_js_app_js",
+      "target": "js_app_formatnum",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L982",
+      "weight": 1.0,
+      "source": "public_js_app_js",
+      "target": "js_app_formatcompact",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L222",
+      "weight": 1.0,
+      "source": "js_app_subscribetopair",
+      "target": "js_app",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L249",
+      "weight": 1.0,
+      "source": "js_app_loadpairs",
+      "target": "js_app",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L255",
+      "weight": 1.0,
+      "source": "js_app_buildpairdropdown",
+      "target": "js_app",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L306",
+      "weight": 1.0,
+      "source": "js_app_updatepairprice",
+      "target": "js_app",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L314",
+      "weight": 1.0,
+      "source": "js_app_updatestatsbar",
+      "target": "js_app",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L325",
+      "weight": 1.0,
+      "source": "js_app_updatetickerbar",
+      "target": "js_app",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L335",
+      "weight": 1.0,
+      "source": "js_app_initchart",
+      "target": "js_app",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L356",
+      "weight": 1.0,
+      "source": "js_app_initdepthchart",
+      "target": "js_app",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L406",
+      "weight": 1.0,
+      "source": "js_app_renderorderbook",
+      "target": "js_app",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L452",
+      "weight": 1.0,
+      "source": "js_app_addtraderow",
+      "target": "js_app",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L503",
+      "weight": 1.0,
+      "source": "js_app_updateorderbutton",
+      "target": "js_app",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L512",
+      "weight": 1.0,
+      "source": "js_app_updateavailable",
+      "target": "js_app",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L559",
+      "weight": 1.0,
+      "source": "js_app_updateordertotal",
+      "target": "js_app",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L641",
+      "weight": 1.0,
+      "source": "js_app_updateopenorders",
+      "target": "js_app",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L688",
+      "weight": 1.0,
+      "source": "js_app_updatebalancedisplay",
+      "target": "js_app",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L725",
+      "weight": 1.0,
+      "source": "js_app_fetchportfolio",
+      "target": "js_app",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L770",
+      "weight": 1.0,
+      "source": "js_app_loadallorders",
+      "target": "js_app",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L814",
+      "weight": 1.0,
+      "source": "js_app_updatemarketspage",
+      "target": "js_app",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L862",
+      "weight": 1.0,
+      "source": "js_app_loadleaderboard",
+      "target": "js_app",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L897",
+      "weight": 1.0,
+      "source": "js_app_populatealertpairs",
+      "target": "js_app",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L922",
+      "weight": 1.0,
+      "source": "js_app_loadalerts",
+      "target": "js_app",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L956",
+      "weight": 1.0,
+      "source": "js_app_showtoast",
+      "target": "js_app",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L205",
+      "weight": 1.0,
+      "source": "js_app_showtradematchbanner",
+      "target": "js_app_showtoast",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L209",
+      "weight": 1.0,
+      "source": "js_app_showtradematchbanner",
+      "target": "js_app_formatnum",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L230",
+      "weight": 1.0,
+      "source": "js_app_subscribetopair",
+      "target": "js_app_updateorderbutton",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L231",
+      "weight": 1.0,
+      "source": "js_app_subscribetopair",
+      "target": "js_app_updateavailable",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L232",
+      "weight": 1.0,
+      "source": "js_app_subscribetopair",
+      "target": "js_app_initchart",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L244",
+      "weight": 1.0,
+      "source": "js_app_loadpairs",
+      "target": "js_app_buildpairdropdown",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L245",
+      "weight": 1.0,
+      "source": "js_app_loadpairs",
+      "target": "js_app_updatetickerbar",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L246",
+      "weight": 1.0,
+      "source": "js_app_loadpairs",
+      "target": "js_app_populatealertpairs",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L248",
+      "weight": 1.0,
+      "source": "js_app_loadpairs",
+      "target": "js_app_updatepairprice",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L306",
+      "weight": 1.0,
+      "source": "js_app_updatepairprice",
+      "target": "js_app_formatnum",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L317",
+      "weight": 1.0,
+      "source": "js_app_updatestatsbar",
+      "target": "js_app_formatnum",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L319",
+      "weight": 1.0,
+      "source": "js_app_updatestatsbar",
+      "target": "js_app_formatcompact",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L439",
+      "weight": 1.0,
+      "source": "js_app_renderorderbook",
+      "target": "js_app_updatedepthchart",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L458",
+      "weight": 1.0,
+      "source": "js_app_addtraderow",
+      "target": "js_app_formatnum",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L512",
+      "weight": 1.0,
+      "source": "js_app_updateavailable",
+      "target": "js_app_formatnum",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L639",
+      "weight": 1.0,
+      "source": "js_app_updateopenorders",
+      "target": "js_app_updateavailable",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L722",
+      "weight": 1.0,
+      "source": "js_app_fetchportfolio",
+      "target": "js_app_updateavailable",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L563",
+      "weight": 1.0,
+      "source": "js_app_updateordertotal",
+      "target": "js_app_formatnum",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L638",
+      "weight": 1.0,
+      "source": "js_app_updateopenorders",
+      "target": "js_app_updatebalancedisplay",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L688",
+      "weight": 1.0,
+      "source": "js_app_updatebalancedisplay",
+      "target": "js_app_formatnum",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L721",
+      "weight": 1.0,
+      "source": "js_app_fetchportfolio",
+      "target": "js_app_updatebalancedisplay",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "public/js/app.js",
+      "source_location": "L725",
+      "weight": 1.0,
+      "source": "js_app_fetchportfolio",
+      "target": "js_app_formatnum",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/simulation/PriceSimulator.js",
+      "source_location": "L6",
+      "weight": 1.0,
+      "source": "src_simulation_pricesimulator_js",
+      "target": "simulation_pricesimulator_pricesimulator",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/simulation/PriceSimulator.js",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "simulation_pricesimulator_pricesimulator",
+      "target": "simulation_pricesimulator_pricesimulator_constructor",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/simulation/PriceSimulator.js",
+      "source_location": "L26",
+      "weight": 1.0,
+      "source": "simulation_pricesimulator_pricesimulator",
+      "target": "simulation_pricesimulator_pricesimulator_start",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/simulation/PriceSimulator.js",
+      "source_location": "L42",
+      "weight": 1.0,
+      "source": "simulation_pricesimulator_pricesimulator",
+      "target": "simulation_pricesimulator_pricesimulator_stop",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/simulation/PriceSimulator.js",
+      "source_location": "L47",
+      "weight": 1.0,
+      "source": "simulation_pricesimulator_pricesimulator",
+      "target": "simulation_pricesimulator_pricesimulator_seedorderbooks",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/simulation/PriceSimulator.js",
+      "source_location": "L82",
+      "weight": 1.0,
+      "source": "simulation_pricesimulator_pricesimulator",
+      "target": "simulation_pricesimulator_pricesimulator_tick",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/db/connection.js",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "src_db_connection_js",
+      "target": "db_connection_connectdb",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/db/connection.js",
+      "source_location": "L43",
+      "weight": 1.0,
+      "source": "src_db_connection_js",
+      "target": "db_connection_isdbconnected",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/db/connection.js",
+      "source_location": "L47",
+      "weight": 1.0,
+      "source": "src_db_connection_js",
+      "target": "db_connection_getconnection",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "src/data/users.js",
+      "source_location": "L67",
+      "weight": 1.0,
+      "source": "data_users_loginuser",
+      "target": "db_connection_isdbconnected"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "src/data/users.js",
+      "source_location": "L139",
+      "weight": 1.0,
+      "source": "data_users_persistuserbalances",
+      "target": "db_connection_isdbconnected"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "src/data/users.js",
+      "source_location": "L166",
+      "weight": 1.0,
+      "source": "data_users_persistalldirtyusers",
+      "target": "db_connection_isdbconnected"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/data/users.js",
+      "source_location": "L13",
+      "weight": 1.0,
+      "source": "src_data_users_js",
+      "target": "data_users_getorcreateusersync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/data/users.js",
+      "source_location": "L29",
+      "weight": 1.0,
+      "source": "src_data_users_js",
+      "target": "data_users_getuser",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/data/users.js",
+      "source_location": "L33",
+      "weight": 1.0,
+      "source": "src_data_users_js",
+      "target": "data_users_userexists",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/data/users.js",
+      "source_location": "L37",
+      "weight": 1.0,
+      "source": "src_data_users_js",
+      "target": "data_users_lockfunds",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/data/users.js",
+      "source_location": "L46",
+      "weight": 1.0,
+      "source": "src_data_users_js",
+      "target": "data_users_creditfunds",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/data/users.js",
+      "source_location": "L54",
+      "weight": 1.0,
+      "source": "src_data_users_js",
+      "target": "data_users_unlockfunds",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/data/users.js",
+      "source_location": "L63",
+      "weight": 1.0,
+      "source": "src_data_users_js",
+      "target": "data_users_loginuser",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/data/users.js",
+      "source_location": "L138",
+      "weight": 1.0,
+      "source": "src_data_users_js",
+      "target": "data_users_persistuserbalances",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/data/users.js",
+      "source_location": "L165",
+      "weight": 1.0,
+      "source": "src_data_users_js",
+      "target": "data_users_persistalldirtyusers",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/data/users.js",
+      "source_location": "L75",
+      "weight": 1.0,
+      "source": "data_users_loginuser",
+      "target": "data_users_getorcreateusersync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/data/users.js",
+      "source_location": "L55",
+      "weight": 1.0,
+      "source": "data_users_unlockfunds",
+      "target": "data_users_creditfunds",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/TradeHistory.js",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "src_engine_tradehistory_js",
+      "target": "engine_tradehistory_tradehistory",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/TradeHistory.js",
+      "source_location": "L4",
+      "weight": 1.0,
+      "source": "engine_tradehistory_tradehistory",
+      "target": "engine_tradehistory_tradehistory_constructor",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/TradeHistory.js",
+      "source_location": "L9",
+      "weight": 1.0,
+      "source": "engine_tradehistory_tradehistory",
+      "target": "engine_tradehistory_tradehistory_addtrade",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/TradeHistory.js",
+      "source_location": "L22",
+      "weight": 1.0,
+      "source": "engine_tradehistory_tradehistory",
+      "target": "engine_tradehistory_tradehistory_getrecenttrades",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/TradeHistory.js",
+      "source_location": "L27",
+      "weight": 1.0,
+      "source": "engine_tradehistory_tradehistory",
+      "target": "engine_tradehistory_tradehistory_getlastprice",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/TradeHistory.js",
+      "source_location": "L34",
+      "weight": 1.0,
+      "source": "engine_tradehistory_tradehistory",
+      "target": "engine_tradehistory_tradehistory_updatestats",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/TradeHistory.js",
+      "source_location": "L64",
+      "weight": 1.0,
+      "source": "engine_tradehistory_tradehistory",
+      "target": "engine_tradehistory_tradehistory_getstats24h",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/TradeHistory.js",
+      "source_location": "L72",
+      "weight": 1.0,
+      "source": "engine_tradehistory_tradehistory",
+      "target": "engine_tradehistory_tradehistory_getallstats24h",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/TradeHistory.js",
+      "source_location": "L77",
+      "weight": 1.0,
+      "source": "engine_tradehistory_tradehistory",
+      "target": "engine_tradehistory_tradehistory_getcandles",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/TradeHistory.js",
+      "source_location": "L131",
+      "weight": 1.0,
+      "source": "engine_tradehistory_tradehistory",
+      "target": "engine_tradehistory_tradehistory_getleaderboard",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/TradeHistory.js",
+      "source_location": "L19",
+      "weight": 1.0,
+      "source": "engine_tradehistory_tradehistory_addtrade",
+      "target": "engine_tradehistory_tradehistory_updatestats",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "src_engine_orderbook_js",
+      "target": "engine_orderbook_orderbook",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L4",
+      "weight": 1.0,
+      "source": "engine_orderbook_orderbook",
+      "target": "engine_orderbook_orderbook_constructor",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L10",
+      "weight": 1.0,
+      "source": "engine_orderbook_orderbook",
+      "target": "engine_orderbook_orderbook_addbid",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L15",
+      "weight": 1.0,
+      "source": "engine_orderbook_orderbook",
+      "target": "engine_orderbook_orderbook_addask",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L20",
+      "weight": 1.0,
+      "source": "engine_orderbook_orderbook",
+      "target": "engine_orderbook_orderbook_removebid",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L26",
+      "weight": 1.0,
+      "source": "engine_orderbook_orderbook",
+      "target": "engine_orderbook_orderbook_removeask",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L32",
+      "weight": 1.0,
+      "source": "engine_orderbook_orderbook",
+      "target": "engine_orderbook_orderbook_removeorder",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L36",
+      "weight": 1.0,
+      "source": "engine_orderbook_orderbook",
+      "target": "engine_orderbook_orderbook_getbestbid",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L40",
+      "weight": 1.0,
+      "source": "engine_orderbook_orderbook",
+      "target": "engine_orderbook_orderbook_getbestask",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L44",
+      "weight": 1.0,
+      "source": "engine_orderbook_orderbook",
+      "target": "engine_orderbook_orderbook_getspread",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L51",
+      "weight": 1.0,
+      "source": "engine_orderbook_orderbook",
+      "target": "engine_orderbook_orderbook_getdepth",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L71",
+      "weight": 1.0,
+      "source": "engine_orderbook_orderbook",
+      "target": "engine_orderbook_orderbook_sortedinsertindex",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L11",
+      "weight": 1.0,
+      "source": "engine_orderbook_orderbook_addbid",
+      "target": "engine_orderbook_orderbook_sortedinsertindex",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L16",
+      "weight": 1.0,
+      "source": "engine_orderbook_orderbook_addask",
+      "target": "engine_orderbook_orderbook_sortedinsertindex",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L33",
+      "weight": 1.0,
+      "source": "engine_orderbook_orderbook_removeorder",
+      "target": "engine_orderbook_orderbook_removebid",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L33",
+      "weight": 1.0,
+      "source": "engine_orderbook_orderbook_removeorder",
+      "target": "engine_orderbook_orderbook_removeask",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L45",
+      "weight": 1.0,
+      "source": "engine_orderbook_orderbook_getspread",
+      "target": "engine_orderbook_orderbook_getbestbid",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/OrderBook.js",
+      "source_location": "L46",
+      "weight": 1.0,
+      "source": "engine_orderbook_orderbook_getspread",
+      "target": "engine_orderbook_orderbook_getbestask",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L13",
+      "weight": 1.0,
+      "source": "src_engine_matchingengine_js",
+      "target": "engine_matchingengine_matchingengine",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L14",
+      "weight": 1.0,
+      "source": "engine_matchingengine_matchingengine",
+      "target": "engine_matchingengine_matchingengine_constructor",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L22",
+      "weight": 1.0,
+      "source": "engine_matchingengine_matchingengine",
+      "target": "engine_matchingengine_matchingengine_getorcreatebook",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L41",
+      "weight": 1.0,
+      "source": "engine_matchingengine_matchingengine",
+      "target": "engine_matchingengine_matchingengine_placeorder",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L96",
+      "weight": 1.0,
+      "source": "engine_matchingengine_matchingengine",
+      "target": "engine_matchingengine_matchingengine_matchorder",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L192",
+      "weight": 1.0,
+      "source": "engine_matchingengine_matchingengine",
+      "target": "engine_matchingengine_matchingengine_checkstoporders",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L232",
+      "weight": 1.0,
+      "source": "engine_matchingengine_matchingengine",
+      "target": "engine_matchingengine_matchingengine_cancelorder",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L251",
+      "weight": 1.0,
+      "source": "engine_matchingengine_matchingengine",
+      "target": "engine_matchingengine_matchingengine_getorderbook",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L255",
+      "weight": 1.0,
+      "source": "engine_matchingengine_matchingengine",
+      "target": "engine_matchingengine_matchingengine_getorder",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L259",
+      "weight": 1.0,
+      "source": "engine_matchingengine_matchingengine",
+      "target": "engine_matchingengine_matchingengine_getuserorders",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L267",
+      "weight": 1.0,
+      "source": "engine_matchingengine_matchingengine",
+      "target": "engine_matchingengine_matchingengine_getuseropenorders",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L273",
+      "weight": 1.0,
+      "source": "engine_matchingengine_matchingengine",
+      "target": "engine_matchingengine_matchingengine_getstoporders",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L278",
+      "weight": 1.0,
+      "source": "engine_matchingengine_matchingengine",
+      "target": "engine_matchingengine_matchingengine_getfeerates",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L75",
+      "weight": 1.0,
+      "source": "engine_matchingengine_matchingengine_placeorder",
+      "target": "engine_matchingengine_matchingengine_getorcreatebook",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L97",
+      "weight": 1.0,
+      "source": "engine_matchingengine_matchingengine_matchorder",
+      "target": "engine_matchingengine_matchingengine_getorcreatebook",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L242",
+      "weight": 1.0,
+      "source": "engine_matchingengine_matchingengine_cancelorder",
+      "target": "engine_matchingengine_matchingengine_getorcreatebook",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L252",
+      "weight": 1.0,
+      "source": "engine_matchingengine_matchingengine_getorderbook",
+      "target": "engine_matchingengine_matchingengine_getorcreatebook",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L71",
+      "weight": 1.0,
+      "source": "engine_matchingengine_matchingengine_placeorder",
+      "target": "engine_matchingengine_matchingengine_matchorder",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/engine/MatchingEngine.js",
+      "source_location": "L90",
+      "weight": 1.0,
+      "source": "engine_matchingengine_matchingengine_placeorder",
+      "target": "engine_matchingengine_matchingengine_checkstoporders",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/services/PriceFeed.js",
+      "source_location": "L6",
+      "weight": 1.0,
+      "source": "src_services_pricefeed_js",
+      "target": "services_pricefeed_pricefeed",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/services/PriceFeed.js",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "services_pricefeed_pricefeed",
+      "target": "services_pricefeed_pricefeed_constructor",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/services/PriceFeed.js",
+      "source_location": "L15",
+      "weight": 1.0,
+      "source": "services_pricefeed_pricefeed",
+      "target": "services_pricefeed_pricefeed_buildsymbolmap",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/services/PriceFeed.js",
+      "source_location": "L25",
+      "weight": 1.0,
+      "source": "services_pricefeed_pricefeed",
+      "target": "services_pricefeed_pricefeed_start",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/services/PriceFeed.js",
+      "source_location": "L40",
+      "weight": 1.0,
+      "source": "services_pricefeed_pricefeed",
+      "target": "services_pricefeed_pricefeed_stop",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/services/PriceFeed.js",
+      "source_location": "L48",
+      "weight": 1.0,
+      "source": "services_pricefeed_pricefeed",
+      "target": "services_pricefeed_pricefeed_fetchprices",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/services/PriceFeed.js",
+      "source_location": "L92",
+      "weight": 1.0,
+      "source": "services_pricefeed_pricefeed",
+      "target": "services_pricefeed_pricefeed_getprice",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/services/PriceFeed.js",
+      "source_location": "L97",
+      "weight": 1.0,
+      "source": "services_pricefeed_pricefeed",
+      "target": "services_pricefeed_pricefeed_getallprices",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/services/PriceFeed.js",
+      "source_location": "L10",
+      "weight": 1.0,
+      "source": "services_pricefeed_pricefeed_constructor",
+      "target": "services_pricefeed_pricefeed_buildsymbolmap",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/services/PriceFeed.js",
+      "source_location": "L32",
+      "weight": 1.0,
+      "source": "services_pricefeed_pricefeed_start",
+      "target": "services_pricefeed_pricefeed_fetchprices",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "conceptually_related_to",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "public/index.html",
+      "source_location": null,
+      "weight": 1.0,
+      "source": "index_html_tradingchart",
+      "target": "index_html_orderbook"
+    }
+  ],
+  "hyperedges": []
+}

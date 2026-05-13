@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexTrade DEX — Decentralized Exchange</title>
+  <meta name="description" content="Trade crypto assets in real-time on NexTrade, a decentralized exchange with live order books, charts, and instant order matching.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <!-- ===== LOGIN OVERLAY ===== -->
+  <div id="login-overlay" class="login-overlay">
+    <div class="login-backdrop"></div>
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="logo-icon">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+            <path d="M24 4L42 14V34L24 44L6 34V14L24 4Z" stroke="url(#logoGrad)" stroke-width="2" fill="none"/>
+            <path d="M24 12L34 18V30L24 36L14 30V18L24 12Z" fill="url(#logoGrad)" opacity="0.3"/>
+            <path d="M24 18L30 21.5V28.5L24 32L18 28.5V21.5L24 18Z" fill="url(#logoGrad)"/>
+            <defs><linearGradient id="logoGrad" x1="6" y1="4" x2="42" y2="44"><stop stop-color="#00F0FF"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient></defs>
+          </svg>
+        </div>
+        <h1>NexTrade <span class="tag">DEX</span></h1>
+        <p class="login-subtitle">Decentralized Exchange</p>
+      </div>
+      <form id="login-form" autocomplete="off">
+        <div class="input-group">
+          <label for="user-id-input">Enter Your Trading ID</label>
+          <input type="text" id="user-id-input" placeholder="e.g. 12345 or trader-01" required autofocus>
+          <span class="input-hint">Any alphanumeric ID — a new account is created automatically</span>
+        </div>
+        <button type="submit" class="btn-primary" id="login-btn">
+          <span>Enter Exchange</span>
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 10H16M16 10L11 5M16 10L11 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </form>
+      <div class="login-features">
+        <div class="feature"><span class="feat-icon">⚡</span> Instant Matching</div>
+        <div class="feature"><span class="feat-icon">📊</span> Real-time Charts</div>
+        <div class="feature"><span class="feat-icon">🔒</span> Stop-Limit Orders</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MAIN APP ===== -->
+  <div id="app" class="app hidden">
+    <!-- HEADER -->
+    <header class="header" id="header">
+      <div class="header-left">
+        <div class="header-logo">
+          <svg width="28" height="28" viewBox="0 0 48 48" fill="none">
+            <path d="M24 4L42 14V34L24 44L6 34V14L24 4Z" stroke="url(#logoGrad2)" stroke-width="2.5" fill="none"/>
+            <path d="M24 18L30 21.5V28.5L24 32L18 28.5V21.5L24 18Z" fill="url(#logoGrad2)"/>
+            <defs><linearGradient id="logoGrad2" x1="6" y1="4" x2="42" y2="44"><stop stop-color="#00F0FF"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient></defs>
+          </svg>
+          <span class="header-title">NexTrade</span>
+        </div>
+        <!-- Nav tabs -->
+        <nav class="header-nav">
+          <button class="nav-tab active" data-page="trade" id="nav-trade">Trade</button>
+          <button class="nav-tab" data-page="markets" id="nav-markets">Markets</button>
+          <button class="nav-tab" data-page="leaderboard" id="nav-leaderboard">Leaderboard</button>
+        </nav>
+        <!-- Pair selector -->
+        <div class="pair-selector" id="pair-selector">
+          <button class="pair-selector-btn" id="pair-selector-btn">
+            <span id="current-pair-icon">₿</span>
+            <span id="current-pair-name">BTC/USDT</span>
+            <span id="current-pair-price" class="pair-price">$0.00</span>
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 5L7 9L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </button>
+          <div class="pair-dropdown" id="pair-dropdown"></div>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="price-ticker" id="price-ticker"></div>
+        <div class="user-info">
+          <span class="user-badge" id="user-badge">ID</span>
+          <span class="user-balance" id="header-usdt-balance">$0.00</span>
+          <button class="btn-icon" id="alert-btn" title="Price Alerts">🔔</button>
+          <button class="btn-icon" id="portfolio-toggle-btn" title="Portfolio">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M17 9V7C17 5.89543 16.1046 5 15 5H5C3.89543 5 3 5.89543 3 7V13C3 14.1046 3.89543 15 5 15H15C16.1046 15 17 14.1046 17 13V11M17 9H13C11.8954 9 11 9.89543 11 11C11 12.1046 11.8954 13 13 13H17M17 9C17 9 17 9 17 9ZM14 11H14.01" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </button>
+          <button class="btn-icon btn-logout" id="logout-btn" title="Logout">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M7 17H4C3.44772 17 3 16.5523 3 16V4C3 3.44772 3.44772 3 4 3H7M13 14L17 10M17 10L13 6M17 10H7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 24h STATS BAR -->
+    <div class="stats-bar" id="stats-bar">
+      <div class="stat-item">
+        <span class="stat-label">24h Change</span>
+        <span class="stat-value" id="stat-change">0.00%</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">24h High</span>
+        <span class="stat-value" id="stat-high">—</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">24h Low</span>
+        <span class="stat-value" id="stat-low">—</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">24h Volume</span>
+        <span class="stat-value" id="stat-volume">—</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Trades</span>
+        <span class="stat-value" id="stat-trades">0</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Maker Fee</span>
+        <span class="stat-value fee-val">0.1%</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Taker Fee</span>
+        <span class="stat-value fee-val">0.15%</span>
+      </div>
+    </div>
+
+    <!-- ===== TRADE PAGE ===== -->
+    <main class="trading-layout page-trade" id="page-trade">
+      <div class="main-column">
+        <section class="panel chart-panel" id="chart-panel">
+          <div class="panel-header">
+            <h2>Price Chart</h2>
+            <div class="chart-controls">
+              <div class="chart-timeframes">
+                <button class="tf-btn active" data-tf="60000">1m</button>
+                <button class="tf-btn" data-tf="300000">5m</button>
+                <button class="tf-btn" data-tf="900000">15m</button>
+              </div>
+              <button class="tf-btn" id="toggle-depth-btn" title="Depth Chart">Depth</button>
+            </div>
+          </div>
+          <div id="chart-container" class="chart-container"></div>
+          <div id="depth-container" class="chart-container hidden"></div>
+        </section>
+        <section class="panel trades-panel">
+          <div class="panel-header">
+            <h2>Recent Trades</h2>
+          </div>
+          <div class="trades-header-row">
+            <span>Price</span><span>Amount</span><span>Time</span>
+          </div>
+          <div id="trades-list" class="trades-list"></div>
+        </section>
+      </div>
+      <div class="orderbook-column">
+        <section class="panel orderbook-panel">
+          <div class="panel-header"><h2>Order Book</h2></div>
+          <div class="orderbook-header-row">
+            <span>Price (USDT)</span><span>Amount</span><span>Total</span>
+          </div>
+          <div id="asks-list" class="asks-list"></div>
+          <div class="orderbook-spread" id="orderbook-spread">
+            <span id="spread-price">—</span>
+            <span class="spread-label">Spread</span>
+          </div>
+          <div id="bids-list" class="bids-list"></div>
+        </section>
+      </div>
+      <div class="order-column">
+        <section class="panel order-form-panel">
+          <div class="panel-header"><h2>Place Order</h2></div>
+          <div class="order-type-tabs">
+            <button class="type-tab active" data-type="limit" id="tab-limit">Limit</button>
+            <button class="type-tab" data-type="market" id="tab-market">Market</button>
+            <button class="type-tab" data-type="stop-limit" id="tab-stop">Stop</button>
+          </div>
+          <div class="order-side-tabs">
+            <button class="side-tab buy active" data-side="buy" id="tab-buy">Buy</button>
+            <button class="side-tab sell" data-side="sell" id="tab-sell">Sell</button>
+          </div>
+          <form id="order-form" autocomplete="off">
+            <div class="form-group" id="stop-price-group" style="display:none">
+              <label for="order-stop-price">Stop Price (USDT)</label>
+              <input type="number" id="order-stop-price" step="any" placeholder="Trigger price">
+            </div>
+            <div class="form-group" id="price-group">
+              <label for="order-price">Price (USDT)</label>
+              <div class="input-with-btns">
+                <button type="button" class="input-btn" id="price-minus">−</button>
+                <input type="number" id="order-price" step="any" placeholder="0.00" required>
+                <button type="button" class="input-btn" id="price-plus">+</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="order-quantity">Amount <span id="order-qty-asset">BTC</span></label>
+              <input type="number" id="order-quantity" step="any" placeholder="0.00" required>
+            </div>
+            <div class="order-pct-btns">
+              <button type="button" class="pct-btn" data-pct="25">25%</button>
+              <button type="button" class="pct-btn" data-pct="50">50%</button>
+              <button type="button" class="pct-btn" data-pct="75">75%</button>
+              <button type="button" class="pct-btn" data-pct="100">100%</button>
+            </div>
+            <div class="order-total">
+              <span>Total</span>
+              <span id="order-total-value">0.00 USDT</span>
+            </div>
+            <div class="order-total">
+              <span>Est. Fee</span>
+              <span id="order-fee-value">0.00 USDT</span>
+            </div>
+            <div class="order-avail">
+              <span>Available</span>
+              <span id="order-available">0.00</span>
+            </div>
+            <button type="submit" class="btn-order buy" id="submit-order-btn">Buy BTC</button>
+          </form>
+        </section>
+        <section class="panel open-orders-panel">
+          <div class="panel-header">
+            <h2>Open Orders <span class="badge" id="open-orders-count">0</span></h2>
+          </div>
+          <div id="open-orders-list" class="open-orders-list">
+            <div class="empty-state">No open orders</div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ===== MARKETS PAGE ===== -->
+    <div class="page-markets hidden" id="page-markets">
+      <div class="markets-header">
+        <h1>Market Overview</h1>
+        <p>All trading pairs — live prices from Binance</p>
+      </div>
+      <div class="markets-grid" id="markets-grid"></div>
+    </div>
+
+    <!-- ===== LEADERBOARD PAGE ===== -->
+    <div class="page-leaderboard hidden" id="page-leaderboard">
+      <div class="leaderboard-header">
+        <h1>🏆 Top Traders</h1>
+        <p>Ranked by 24h trading volume</p>
+      </div>
+      <div class="leaderboard-table" id="leaderboard-table"></div>
+    </div>
+
+    <!-- PORTFOLIO SIDEBAR -->
+    <div class="portfolio-overlay hidden" id="portfolio-overlay">
+      <div class="portfolio-sidebar" id="portfolio-sidebar">
+        <div class="portfolio-header">
+          <h2>Portfolio</h2>
+          <button class="btn-icon" id="portfolio-close-btn">&times;</button>
+        </div>
+        <div class="portfolio-total">
+          <span class="portfolio-label">Total Value</span>
+          <span class="portfolio-value" id="portfolio-total-value">$0.00</span>
+        </div>
+        <div class="portfolio-tabs">
+          <button class="ptab active" data-tab="balances">Balances</button>
+          <button class="ptab" data-tab="history">History</button>
+          <button class="ptab" data-tab="allorders">All Orders</button>
+        </div>
+        <div class="portfolio-section" id="ptab-balances">
+          <div id="portfolio-balances" class="portfolio-balances"></div>
+        </div>
+        <div class="portfolio-section hidden" id="ptab-history">
+          <div id="portfolio-trades" class="portfolio-trades"></div>
+        </div>
+        <div class="portfolio-section hidden" id="ptab-allorders">
+          <div class="order-filters">
+            <select id="order-status-filter">
+              <option value="">All Statuses</option>
+              <option value="open">Open</option>
+              <option value="filled">Filled</option>
+              <option value="partially_filled">Partial</option>
+              <option value="cancelled">Cancelled</option>
+              <option value="pending">Pending (Stop)</option>
+            </select>
+          </div>
+          <div id="portfolio-all-orders" class="portfolio-trades"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALERTS MODAL -->
+    <div class="modal-overlay hidden" id="alerts-modal">
+      <div class="modal">
+        <div class="modal-header">
+          <h2>🔔 Price Alerts</h2>
+          <button class="btn-icon" id="alerts-close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+          <form id="alert-form" class="alert-form">
+            <select id="alert-pair"></select>
+            <input type="number" id="alert-price" placeholder="Target price" step="any" required>
+            <select id="alert-direction">
+              <option value="above">Price Goes Above</option>
+              <option value="below">Price Goes Below</option>
+            </select>
+            <button type="submit" class="btn-primary btn-sm">Set Alert</button>
+          </form>
+          <div id="alerts-list" class="alerts-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOAST CONTAINER -->
+    <div id="toast-container" class="toast-container"></div>
+  </div>
+
+  <script src="https://unpkg.com/lightweight-charts@4.1.1/dist/lightweight-charts.standalone.production.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
